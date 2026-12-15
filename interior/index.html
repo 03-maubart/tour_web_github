@@ -343,8 +343,7 @@ const CONFIG = {
         ],
         "cut": -1
       },
-      "limit": 10,
-      "panel": "point"
+      "limit": 10
     }
   ],
   "tour": {
@@ -2030,7 +2029,7 @@ if (EDIT) {
       if (r.ok) {
         dirty = false;
         $('edStatus').textContent = `Guardado ✓ ${new Date().toLocaleTimeString().slice(0, 5)}`; $('edStatus').className = 'toast';
-        return;
+        return true;
       }
     } catch (e) { /* otro servidor (npx serve…): se usa el método del navegador */ }
     try {
@@ -2054,6 +2053,25 @@ if (EDIT) {
       $('edStatus').textContent = 'Descargado: cámbialo por el index.html de tu carpeta'; $('edStatus').className = 'note';
       console.warn('Guardado directo no disponible:', e);
     }
+  }
+
+  /* --- Publicar: guarda y copia el tour a la carpeta <carpeta>_web_github (servidor.js) ---
+     Después, en GitHub Desktop: Commit y Push. */
+  async function publishSite() {
+    const st = $('edStatus');
+    if (dirty && (await save()) !== true) { alert('Para publicar abre el visor con abrir_visor.bat (no se ha podido guardar en la carpeta).'); return; }
+    st.textContent = 'Publicando…'; st.className = 'note';
+    let out;
+    try {
+      const r = await fetch('/__publish', { method: 'POST' });
+      if (r.status === 404 || r.status === 405) throw new Error('El servidor no tiene "Publicar": cierra la ventana negra del visor y vuelve a abrir abrir_visor.bat.');
+      out = await r.json();
+    } catch (e) { st.textContent = 'No se ha podido publicar'; alert(e.message.includes('Publicar') ? e.message : 'Para publicar abre el visor con abrir_visor.bat.'); return; }
+    if (!out.ok) { st.textContent = 'Error al publicar'; alert('Error al copiar a ' + out.dir + ':\n' + out.error); return; }
+    const n = out.copied.length;
+    st.textContent = n ? `Publicado ✓ ${n} archivo${n > 1 ? 's' : ''} copiado${n > 1 ? 's' : ''} → Commit y Push en GitHub Desktop` : 'Publicado ✓ ya estaba al día';
+    st.className = 'toast';
+    st.title = out.dir + (n ? '\n' + out.copied.join('\n') : '');
   }
 
   /* --- Vista previa: oculta el editor sin salir de la página (no se pierde nada) --- */
@@ -2308,6 +2326,7 @@ if (EDIT) {
   ed.append(
     h('header', {}, h('b', {}, 'Editor'), h('span', { id: 'edStatus', class: 'note' }, ''),
       h('button', { class: 'pri', onclick: save, title: 'Escribe un index.html nuevo con estos ajustes' }, 'Guardar'),
+      h('button', { onclick: publishSite, title: 'Guarda y copia el tour a la carpeta <carpeta>_web_github para subirlo con GitHub Desktop (Commit y Push)' }, 'Publicar'),
       h('button', { title: 'Ver como el público (sin perder los cambios)', onclick: () => togglePreview(true) }, 'Vista previa')),
     (() => {
       const U = CONFIG.ui, SB = CONFIG.sceneButton;
@@ -2405,6 +2424,7 @@ if (EDIT) {
       slider('Z', () => CONFIG.splat.rotation[2], (v) => CONFIG.splat.rotation[2] = v, -180, 180, 0.5)),
     section('Guardar', false,
       h('div', { class: 'note' }, 'En Chrome, "Guardar" te deja elegir el index.html de tu carpeta y lo sobrescribe. En otros navegadores se descarga y lo cambias tú por el antiguo.'),
+      h('div', { class: 'note' }, '"Publicar" guarda y copia el tour (todas las escenas, splats, colisiones y media) a la carpeta de al lado <carpeta>_web_github. Solo copia lo que ha cambiado. Después, en GitHub Desktop: Commit y Push.'),
       h('button', { onclick: () => { navigator.clipboard?.writeText(serializeConfig()); $('edStatus').textContent = 'CONFIG copiado'; } }, 'Copiar CONFIG al portapapeles'))
   );
   renderViews();
