@@ -2079,6 +2079,31 @@ if (EDIT) {
     st.title = out.dir + (n ? '\n' + out.copied.join('\n') : '');
   }
 
+  /* --- Portada: captura lo que se ve ahora (sin las guías del editor) y lo guarda como portada.jpg
+     en la carpeta del proyecto. "Publicar" la sube con el resto; Framer la usa de imagen antes de abrir el tour. */
+  async function capturePoster() {
+    const st = $('edStatus'), prev = showBoxes;
+    showBoxes = false;
+    const url = await new Promise((res) => {
+      let n = 0;
+      const f = () => { if (++n < 3) return; app.off('frameend', f); res(canvas.toDataURL('image/jpeg', 0.88)); };
+      app.on('frameend', f);
+    });
+    showBoxes = prev;
+    try {
+      const blob = await (await fetch(url)).blob();
+      const r = await fetch('/__portada', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob });
+      if (r.status === 404 || r.status === 405) throw new Error('reinicia');
+      if (!r.ok) throw new Error(await r.text());
+      st.textContent = 'Portada guardada ✓ (portada.jpg) → Publicar para subirla'; st.className = 'toast';
+    } catch (e) {
+      // sin servidor nuevo: se descarga y la pones tú en la carpeta del proyecto
+      h('a', { href: url, download: 'portada.jpg' }).click();
+      st.textContent = e.message === 'reinicia' ? 'Reinicia abrir_visor.bat para guardar la portada (se ha descargado)' : 'Portada descargada: ponla en la carpeta del proyecto como portada.jpg';
+      st.className = 'note';
+    }
+  }
+
   /* --- Vista previa: oculta el editor sin salir de la página (no se pierde nada) --- */
   const backBtn = h('button', { id: 'edBack', onclick: () => togglePreview(false) }, '← Volver al editor');
   document.body.appendChild(backBtn);
@@ -2460,6 +2485,8 @@ if (EDIT) {
       slider('Z', () => CONFIG.splat.rotation[2], (v) => CONFIG.splat.rotation[2] = v, -180, 180, 0.5)),
     section('Guardar', false,
       h('div', { class: 'note' }, 'En Chrome, "Guardar" te deja elegir el index.html de tu carpeta y lo sobrescribe. En otros navegadores se descarga y lo cambias tú por el antiguo.'),
+      h('button', { onclick: capturePoster, title: 'Captura lo que ves ahora como portada.jpg del proyecto (la imagen que se ve en la web antes de pulsar "Empezar a recorrer")' }, 'Usar esta vista como portada'),
+      h('div', { class: 'note' }, 'La portada es la imagen que se ve en la web antes de abrir el tour. Encuadra la vista que quieras (sin el editor tapando: usa Vista previa si hace falta, o hazlo aquí; las guías no salen) y pulsa el botón. Se guarda como portada.jpg en la carpeta del proyecto.'),
       h('div', { class: 'note' }, '"Publicar" guarda y copia el tour (todas las escenas, splats, colisiones y media) a la carpeta de al lado <carpeta>_web_github. Solo copia lo que ha cambiado. Después, en GitHub Desktop: Commit y Push.'),
       h('button', { onclick: () => { navigator.clipboard?.writeText(serializeConfig()); $('edStatus').textContent = 'CONFIG copiado'; } }, 'Copiar CONFIG al portapapeles'))
   );
