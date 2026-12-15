@@ -214,13 +214,13 @@
 const CONFIG = {
   "brand": {
     "name": "Umbral Studio",
-    "role": "3D Artist · Art Director",
+    "role": "",
     "link": "https://maubart.xyz"
   },
   "project": {
-    "title": "Casa — Test",
-    "subtitle": "Gaussian Splatting · Real-time",
-    "info": "Captura con cámara 360 de una casa y su jardín, entrenada como Gaussian Splatting (1M splats, 30.000 iteraciones) y visualizada en tiempo real en el navegador.",
+    "title": "Casa con piscina y porche en [ubicación]",
+    "subtitle": "",
+    "info": "Una casa de una sola planta y espíritu mediterráneo, pensada para vivir de puertas afuera. Las fachadas encaladas, la cubierta de teja árabe y las chimeneas de obra le dan ese carácter de casa de siempre, hoy con una distribución abierta y cómoda.\n\nEl corazón de la vivienda es su porche cubierto con pérgola de madera: un espacio de sombra para comer al aire libre de primavera a otoño, que se abre directamente a la piscina y al jardín de césped, rodeado de vegetación y presidido por un olivo.\n\nEn el interior, el salón-comedor se comunica con la cocina y con el exterior, para pasar del sofá a la terraza sin perder la luz. [Número] dormitorios y [número] baños completan una vivienda de [m²] m² construidos sobre una parcela de [m²] m².\n\nDestacado\n\nPiscina privada con zona de solárium\nPorche con pérgola y comedor exterior\nJardín con césped y arbolado\nVivienda en una sola planta\n[Garaje / aparcamiento · climatización · orientación]",
     "credits": "Captura, procesado y dirección: Mauricio Bartolo"
   },
   "splat": {
@@ -449,6 +449,19 @@ const CONFIG = {
     "yaw": 30,
     "pitch": 15,
     "zoom": 0.35
+  },
+  "start": {
+    "position": [
+      -3.47,
+      7.7,
+      -1.52
+    ],
+    "target": [
+      13.56,
+      0.03,
+      -8.1
+    ],
+    "cut": -1
   }
 };
 
@@ -484,7 +497,9 @@ CONFIG.peek ??= { label: 'PEEK', cut: 0 };
 // Sonido ambiente (opcional): archivo .mp3 en la carpeta de la escena
 CONFIG.sound ??= { url: '', volume: 0.6 };
 // ?view=Nombre → la escena empieza en esa vista (la usan los enlaces entre escenas)
-const START_VIEW = (() => { const n = (new URLSearchParams(location.search).get('view') || '').toLowerCase(); const i = CONFIG.views.findIndex((v) => v.name.toLowerCase() === n); return n && i >= 0 ? i : 0; })();
+// Inicio: ?view=Nombre (al llegar desde la otra escena) > inicio fijado en el editor (CONFIG.start) > primera vista
+const START_VIEW = (() => { const n = (new URLSearchParams(location.search).get('view') || '').toLowerCase(); const i = CONFIG.views.findIndex((v) => v.name.toLowerCase() === n); return n && i >= 0 ? i : (CONFIG.start?.position ? -1 : 0); })();
+const START_POSE = START_VIEW >= 0 ? CONFIG.views[START_VIEW] : CONFIG.start;
 const ARRIVED = new URLSearchParams(location.search).has('view');
 CONFIG.cutEdge ??= { color: '#ffb36b', width: 0.06, strength: 0.5 };
 // giro automático alrededor del edificio (auto: true = centro, radio y altura calculados de la escena)
@@ -663,7 +678,7 @@ app.root.addChild(camera);
 camRef = camera;
 applyStyle();
 
-const v0 = CONFIG.views[START_VIEW] || { position: [0, 2, 8], target: [0, 0, 0] };
+const v0 = START_POSE || { position: [0, 2, 8], target: [0, 0, 0] };
 camera.setPosition(...v0.position);
 const controls = camera.script.create(CameraControls, {
   properties: {
@@ -698,8 +713,8 @@ asset.ready(() => {
   cut = splat.script.create(CutEffect);
   if (vox) scheduleNav();
   autoEnvelope();
-  setTimeout(() => { if (walk.on || flight) return; if (CONFIG.startMode === 'walk') enterWalk(); else if (CONFIG.startMode === 'orbit') enterOrbit(false); }, 600);
-  const v = CONFIG.views[START_VIEW];
+  setTimeout(() => { if (walk.on || flight) return; if (CONFIG.startMode === 'walk') enterWalk(); else if (CONFIG.startMode === 'orbit') enterOrbit(false, START_VIEW < 0 ? CONFIG.start.orbit : null); }, 600);
+  const v = START_POSE;
   if (v && typeof v.cut === 'number') cut.cutIndex = v.cut;
   setActive('cut', cut.cutIndex);
   // deja pasar unos frames para que el splat esté ordenado antes de mostrarlo
@@ -897,7 +912,7 @@ function envClampS(g, sv, ref) {
 }
 const envVLo = (g) => Math.max(0, Math.min(0.95, CONFIG.envelope.vMin || 0)) * g.lProf;   // altura mínima de la órbita
 // entrar en la órbita desde donde esté la cámara (transición suave)
-function enterOrbit(withAuto = false) {
+function enterOrbit(withAuto = false, exact = null) {
   if (walk.on) exitWalk();
   toggleTour(false); cancelFlight();
   const E = CONFIG.envelope, g = envGeo(), cam = camera.getPosition();
@@ -912,6 +927,10 @@ function enterOrbit(withAuto = false) {
   env.s = env.ts = envClampS(g, s); env.v = env.tv = Math.max(envVLo(g), Math.min(g.lProf, v)); env.dir = 1;
   env.d = env.td = Math.max(E.standoffMin, Math.min(E.standoffMax, d));
   env.vs = env.vv = 0; env.k = 0; env.dc = undefined;
+  if (exact) {   // inicio fijado en el editor: exactamente esa posición de la órbita, sin transición
+    env.s = env.ts = envClampS(g, exact.s); env.v = env.tv = Math.max(envVLo(g), Math.min(g.lProf, exact.v));
+    env.d = env.td = Math.max(E.standoffMin, Math.min(E.standoffMax, exact.d)); env.k = 1;
+  }
   env.P0.copy(cam); env.T0.copy(lookTarget());
   env.on = true; env.auto = withAuto;
   controls.enabled = false;
@@ -1706,6 +1725,7 @@ function sceneURL(url, view) {
   const u = new URL(url, location.href);
   if (view) u.searchParams.set('view', view); else u.searchParams.delete('view');
   if (EDIT) u.searchParams.set('edit', '');
+  if (params.has('v')) u.searchParams.set('v', Date.now());   // web: pide siempre la versión nueva (sin caché)
   return u.toString().replace(/edit=(&|$)/, 'edit$1');
 }
 function goToScene(url, view) {
@@ -2350,8 +2370,39 @@ if (EDIT) {
       const mode = h('select', { onchange: (e) => { CONFIG.startMode = e.target.value; changed(false); } },
         h('option', { value: 'orbit' }, 'Al abrir: órbita del edificio'), h('option', { value: 'walk' }, 'Al abrir: paseo (interior)'), h('option', { value: 'free' }, 'Al abrir: cámara libre (primera vista)'));
       mode.value = CONFIG.startMode;
+      // inicio de la escena: lo que ves ahora (en órbita, paseo o cámara libre)
+      const startInfo = h('div', { class: 'note' });
+      const showStart = () => {
+        const st = CONFIG.start;
+        startInfo.textContent = st?.position
+          ? `Inicio fijado (${st.orbit ? 'órbita' : CONFIG.startMode === 'walk' ? 'paseo' : 'cámara libre'}). Al llegar desde la otra escena manda la "Vista de llegada".`
+          : `Sin inicio fijado: empieza en la primera vista${CONFIG.views[0] ? ' ("' + CONFIG.views[0].name + '")' : ''}.`;
+      };
+      showStart();
+      const fixStart = () => {
+        const st = { ...here(), cut: cut ? cut.cutIndex : -1 };
+        if (env.on) { st.orbit = { s: +env.s.toFixed(3), v: +env.v.toFixed(3), d: +env.d.toFixed(3) }; CONFIG.startMode = 'orbit'; }
+        else if (walk.on) { CONFIG.startMode = 'walk'; CONFIG.walk.start = here(); }
+        else CONFIG.startMode = 'free';
+        CONFIG.start = st; mode.value = CONFIG.startMode;
+        changed(false); showStart(); $('edStatus').textContent = 'Inicio fijado: Guarda para conservarlo';
+      };
+      const goStart = () => {
+        const st = CONFIG.start; if (!st?.position) return;
+        if (walk.on) exitWalk(); if (env.on) exitOrbit(); cancelFlight();
+        placeCamera(v3(st.position), v3(st.target));
+        if (cut && typeof st.cut === 'number') { cut.cutIndex = st.cut; setActive('cut', st.cut); }
+        if (CONFIG.startMode === 'orbit') enterOrbit(false, st.orbit || null);
+        else if (CONFIG.startMode === 'walk') enterWalk(true);
+      };
       return section('Botones', true,
         h('div', { class: 'note' }, 'Interruptores: qué botones ve el cliente. Una función puede estar activa aunque su botón no se vea (p. ej. la órbita al abrir, el paseo dentro).'),
+        h('div', { class: 'note' }, h('b', {}, 'Inicio de la escena'), ': coloca la cámara como quieras que la vea el cliente al abrir (en órbita, paseando o libre) y pulsa "Fijar inicio aquí". El modo de "Al abrir" se pone solo.'),
+        h('div', { class: 'row' },
+          h('button', { class: 'pri', onclick: fixStart, title: 'El cliente empezará exactamente aquí, en el modo en que estás ahora' }, 'Fijar inicio aquí'),
+          h('button', { onclick: goStart, title: 'Ver cómo empieza' }, 'Ir al inicio'),
+          h('button', { title: 'Volver a empezar en la primera vista', onclick: () => { delete CONFIG.start; changed(false); showStart(); } }, 'Quitar')),
+        startInfo,
         mode,
         sw('ENTER / EXIT', 'sceneButton', 'ir a la otra escena'),
         h('div', { class: 'row' },
