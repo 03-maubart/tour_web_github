@@ -474,6 +474,11 @@ const CONFIG = {
       -5.24
     ],
     "cut": -1
+  },
+  "sky": {
+    "file": "cielo.webp",
+    "rotation": 257,
+    "intensity": 2.4
   }
 };
 
@@ -491,6 +496,8 @@ CONFIG.style ??= { background: CONFIG.background || '#0b0b0c', text: '#f2f0ec', 
 CONFIG.transition ??= { speed: 1, fade: true };
 // topes de la cámara mientras se mira una anotación: giro ±yaw°, inclinación ±pitch°, zoom ±zoom (fracción)
 CONFIG.annotLimits ??= { yaw: 30, pitch: 15, zoom: 0.35 };
+// cielo: imagen panorámica 360° (equirectangular 2:1: .jpg, .png, .webp o .hdr) en la carpeta de la escena
+CONFIG.sky ??= { file: '', rotation: 0, intensity: 1 };
 CONFIG.walk ??= { eyeHeight: 1.6, speed: 1.6, runSpeed: 3.2, start: CONFIG.views[0] ? { position: CONFIG.views[0].position, target: CONFIG.views[0].target } : { position: [0, 1.6, 0], target: [0, 1.6, -1] } };
 CONFIG.collision ??= { enabled: true, url: './collision.voxel.json', rotation: [0, 0, 180] };
 CONFIG.annotations ??= [];
@@ -689,6 +696,33 @@ camera.addComponent('script');
 app.root.addChild(camera);
 camRef = camera;
 applyStyle();
+
+/* ---------- Cielo (skybox) ---------- */
+let skyKey = '', skyCube = null;
+async function applySky() {
+  const S = CONFIG.sky, sc = app.scene;
+  sc.skyboxIntensity = S.intensity ?? 1;
+  sc.skyboxRotation = new pc.Quat().setFromEulerAngles(0, S.rotation || 0, 0);
+  if (S.file === skyKey) return;
+  skyKey = S.file;
+  if (!S.file) { sc.skybox = null; skyCube?.destroy(); skyCube = null; return; }
+  const want = S.file;
+  const asset = new pc.Asset('sky', 'texture', { url: S.file }, { mipmaps: false });
+  asset.on('load', () => {
+    if (CONFIG.sky.file !== want) return;            // ya se ha cambiado a otro
+    const tex = asset.resource;
+    tex.projection = pc.TEXTUREPROJECTION_EQUIRECT;
+    tex.addressU = pc.ADDRESS_REPEAT; tex.addressV = pc.ADDRESS_CLAMP_TO_EDGE;
+    const size = Math.min(2048, Math.max(256, pc.math.nextPowerOfTwo(tex.width / 4)));
+    const cube = pc.EnvLighting.generateSkyboxCubemap(tex, size);
+    skyCube?.destroy(); skyCube = cube;
+    sc.skybox = cube; sc.skyboxMip = 0;
+    asset.unload();
+  });
+  asset.on('error', (e) => { console.warn('Cielo: no se ha podido cargar', want, e); if (EDIT) $('edStatus').textContent = 'No encuentro el cielo: ' + want; });
+  app.assets.add(asset); app.assets.load(asset);
+}
+applySky();
 
 const v0 = START_POSE || { position: [0, 2, 8], target: [0, 0, 0] };
 camera.setPosition(...v0.position);
@@ -2060,6 +2094,7 @@ if (EDIT) {
   const section = (title, open, ...kids) => h('details', { open }, h('summary', {}, title), h('div', { class: 'sec' }, ...kids));
 
   let dirty = false;
+  let skyT = 0;
   function changed(rebuild = true) {
     dirty = true;
     $('edStatus').textContent = 'Cambios sin guardar';
@@ -2549,6 +2584,12 @@ if (EDIT) {
       slider('↕', () => CONFIG.annotLimits.pitch, (v) => { CONFIG.annotLimits.pitch = v; annotLocked = -2; }, 0, 60, 1),
       slider('±', () => CONFIG.annotLimits.zoom, (v) => { CONFIG.annotLimits.zoom = v; annotLocked = -2; }, 0, 0.9, 0.05),
       h('div', { class: 'note' }, '↔ giro a cada lado (grados) · ↕ arriba/abajo (grados) · ± zoom (0.35 = 35 % más cerca o más lejos). Cada anotación puede cambiarlo en su desplegable «Topes».')),
+    section('Cielo', false,
+      h('div', { class: 'note' }, 'Imagen panorámica 360° (equirectangular, el doble de ancha que de alta: .jpg, .png, .webp o .hdr). Ponla en la carpeta de esta escena y escribe su nombre, p. ej. cielo.jpg. Vacío = fondo liso.'),
+      text('Archivo', () => CONFIG.sky.file, (v) => { CONFIG.sky.file = v.trim(); clearTimeout(skyT); skyT = setTimeout(applySky, 500); }),
+      slider('⟲', () => CONFIG.sky.rotation, (v) => { CONFIG.sky.rotation = v; applySky(); }, 0, 360, 1),
+      slider('☀', () => CONFIG.sky.intensity, (v) => { CONFIG.sky.intensity = v; applySky(); }, 0, 3, 0.05),
+      h('div', { class: 'note' }, '⟲ girar el cielo (grados) · ☀ brillo')),
     section('Splat', false,
       text('Archivo (URL)', () => CONFIG.splat.url, (v) => CONFIG.splat.url = v),
       h('div', { class: 'note' }, 'La URL nueva se carga al guardar y recargar.'),
