@@ -1,0 +1,25 @@
+{
+  "brand": {
+    "name": "Umbral Studio",
+    "role": "Tours inmersivo",
+    "link": "https://maubart.xyz"
+  },
+  "project": {
+    "title": "Villa en Son Rich, Begur",
+    "subtitle": "Tour 3D",
+    "info": "Exclusiva villa independiente de nueva construcción, finalizada en 2023, con 206 m² construidos sobre una parcela de 1447 m², situada en Son Rich, una zona tranquila y privilegiada de Begur, rodeada de naturaleza y a poca distancia a pie del centro del pueblo.",
+    "credits": "Captura y tour 3D: Umbral Studio"
+  },
+  "style": {
+    "background": "#212121",
+    "text": "#ffab1a",
+    "accent": "#b07603",
+    "font": "Inter",
+    "pin": "#f0a83c",
+    "pinText": "#121214",
+    "buttonAlpha": 0.61,
+    "button": "#121214",
+    "panelAlpha": 0.49,
+    "buttonText": "#f7a92f"
+  }
+}

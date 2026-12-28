@@ -28,7 +28,9 @@
     --muted: rgba(242,240,236,.55);
     --accent: #f2f0ec;          /* botón activo, barra de carga */
     --glass: rgba(18,18,20,.55);/* fondo de botones */
-    --line: rgba(255,255,255,.12);
+    --line: rgba(242,240,236,.14);
+    --soft: rgba(242,240,236,.08);  /* realce suave (hover) */
+    --soft2: rgba(242,240,236,.16);
     --font: "Inter", system-ui, -apple-system, Segoe UI, sans-serif;
     --radius: 999px;
   }
@@ -51,13 +53,13 @@
   .scenes:empty { display: none; }
   .scenes button { font: 500 11px/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--fg); background: transparent; border: 0;
                    border-radius: 999px; padding: 8px 14px; cursor: pointer; }
-  .scenes button:hover { background: rgba(255,255,255,.08); }
+  .scenes button:hover { background: var(--soft); }
   .scenes button.on { background: var(--accent); color: var(--bg); cursor: default; }
   /* punto de enlace a otra escena: píldora en 3D */
   .hs.portal { width: auto; padding: 0 12px 0 10px; border-radius: 999px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 
   /* ---------- Barra inferior: botones sueltos (píldoras y círculos) ---------- */
-  :root { --btn-bg: rgba(42,37,32,.88); --btn-fg: #f3ead8; --btn-font: "Roboto Condensed", "Arial Narrow", sans-serif; }
+  :root { --btn-bg: rgba(42,37,32,.88); --btn-fg: #f3ead8; --btn-hover: rgba(243,234,216,.6); --btn-font: "Roboto Condensed", "Arial Narrow", sans-serif; }
   .bar { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); transform: translateX(-50%);
          display: flex; gap: 12px; align-items: center; z-index: 5; max-width: calc(100vw - 24px); overflow-x: auto;
          scrollbar-width: none; padding: 4px; }
@@ -68,7 +70,7 @@
          display: inline-flex; align-items: center; justify-content: center; gap: 10px;
          backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 2px 12px rgba(0,0,0,.25);
          transition: border-color .2s, transform .15s; }
-  .btn:hover { border-color: rgba(243,234,216,.6); }
+  .btn:hover { border-color: var(--btn-hover); }
   .btn:active { transform: scale(.97); }
   .btn.icon { width: 46px; padding: 0; }
   .btn.active { border-color: var(--btn-fg); }
@@ -105,7 +107,7 @@
   /* ---------- Anotaciones ---------- */
   #hs { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
   .hs { position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 50%; pointer-events: auto; cursor: pointer;
-        background: var(--fg); color: var(--bg); border: 0; font: 600 11px/26px var(--font); text-align: center; padding: 0;
+        background: var(--pin, var(--fg)); color: var(--pin-text, #111); border: 0; font: 600 11px/26px var(--font); text-align: center; padding: 0;
         box-shadow: 0 0 0 4px rgba(255,255,255,.18), 0 2px 10px rgba(0,0,0,.4); transition: opacity .3s, box-shadow .2s; }
   .hs:hover, .hs.on { box-shadow: 0 0 0 7px rgba(255,255,255,.3), 0 2px 10px rgba(0,0,0,.4); }
   .hs.on { background: var(--accent); }
@@ -133,15 +135,15 @@
   .annot .media img, .annot .media video { display: block; width: 100%; height: auto; }
   .annot .media iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; }
   .annot .nav { display: flex; gap: 6px; margin-top: 14px; }
-  .annot .nav button { flex: 1; background: rgba(255,255,255,.08); color: var(--fg); border: 0; border-radius: 999px; padding: 8px; font: 500 12px var(--font); cursor: pointer; }
-  .annot .nav button:hover { background: rgba(255,255,255,.16); }
+  .annot .nav button { flex: 1; background: var(--soft); color: var(--fg); border: 0; border-radius: 999px; padding: 8px; font: 500 12px var(--font); cursor: pointer; }
+  .annot .nav button:hover { background: var(--soft2); }
 
   /* ---------- Paseo ---------- */
   .walkhint { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); font-size: 11px; color: var(--muted); z-index: 4;
               display: none; background: var(--glass); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
   body.walking .walkhint { display: block; }
   .joy { position: fixed; left: 28px; bottom: 100px; width: 110px; height: 110px; border-radius: 50%; z-index: 5; display: none;
-         background: rgba(255,255,255,.08); border: 1px solid var(--line); touch-action: none; }
+         background: var(--soft); border: 1px solid var(--line); touch-action: none; }
   .joy i { position: absolute; left: 35px; top: 35px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.5); }
   @media (pointer: coarse) { body.walking .joy { display: block; } body.walking .walkhint { display: none; } }
 
@@ -214,14 +216,14 @@
 const CONFIG = {
   "brand": {
     "name": "Umbral Studio",
-    "role": "3D Artist · Art Director",
+    "role": "Tours inmersivo",
     "link": "https://maubart.xyz"
   },
   "project": {
-    "title": "Casa — Test",
-    "subtitle": "Inmersive tours",
-    "info": "Captura con cámara 360 de una casa y su jardín, entrenada",
-    "credits": "Captura, procesado y dirección: Mauricio Bartolo"
+    "title": "Villa en Son Rich, Begur",
+    "subtitle": "Tour 3D",
+    "info": "Exclusiva villa independiente de nueva construcción, finalizada en 2023, con 206 m² construidos sobre una parcela de 1447 m², situada en Son Rich, una zona tranquila y privilegiada de Begur, rodeada de naturaleza y a poca distancia a pie del centro del pueblo.",
+    "credits": "Captura y tour 3D: Umbral Studio"
   },
   "splat": {
     "url": "./scene.sog",
@@ -238,37 +240,102 @@ const CONFIG = {
     "scale": 1
   },
   "style": {
-    "background": "#0b0b0c",
-    "text": "#f9ca6c",
-    "accent": "#f2f0ec",
-    "font": "Inter"
+    "background": "#212121",
+    "text": "#ffab1a",
+    "accent": "#b07603",
+    "font": "Inter",
+    "pin": "#f0a83c",
+    "pinText": "#121214",
+    "buttonAlpha": 0.61,
+    "button": "#121214",
+    "panelAlpha": 0.49,
+    "buttonText": "#f7a92f"
   },
   "fov": 60,
-  "views": [],
-  "cuts": [],
+  "views": [
+    {
+      "name": "Planta 1",
+      "position": [
+        -7.71,
+        24.48,
+        1.91
+      ],
+      "target": [
+        -7.72,
+        17.18,
+        1.78
+      ],
+      "cut": 0
+    },
+    {
+      "name": "Planta 2",
+      "position": [
+        -7.71,
+        24.48,
+        1.91
+      ],
+      "target": [
+        -7.72,
+        17.18,
+        1.78
+      ],
+      "cut": 1
+    }
+  ],
+  "cuts": [
+    {
+      "name": "Corte 1",
+      "center": [
+        -7.97,
+        8.68,
+        0.43
+      ],
+      "size": [
+        6.6,
+        6.1,
+        15.1
+      ],
+      "rotationY": 2
+    },
+    {
+      "name": "Corte 2",
+      "center": [
+        -7.72,
+        8.68,
+        1.53
+      ],
+      "size": [
+        7.25,
+        12.75,
+        18.35
+      ],
+      "rotationY": 2
+    }
+  ],
   "cutEdge": {
     "color": "#ffb36b",
-    "width": 0.06,
-    "strength": 0.5
+    "width": 0.11,
+    "strength": 1.45
   },
   "transition": {
-    "speed": 0.45,
-    "fade": false
+    "speed": 1.7,
+    "fade": true,
+    "avoid": true
   },
   "walk": {
-    "eyeHeight": 1.3,
-    "speed": 1.6,
+    "eyeHeight": 1.45,
+    "speed": 1.8,
     "runSpeed": 3.2,
     "start": {
       "position": [
-        14.99,
-        1.39,
-        -6.69
+        -2.12,
+        1.55,
+        0.83
       ],
       "target": [
-        10,
-        1.3,
-        -9
+        -3.61,
+        1.55,
+        -0.51
       ]
     }
   },
@@ -283,52 +350,405 @@ const CONFIG = {
   },
   "annotations": [
     {
-      "title": "Salón comedor",
-      "text": "Espacio principal de la casa, con salida directa al porche.",
+      "title": "Villa en Son Rich, Begur",
+      "text": "Villa independiente de nueva construcción, finalizada en 2023: 206 m² construidos sobre una parcela de 1.447 m². Zona tranquila rodeada de naturaleza, a poca distancia a pie del centro. Vistas al mar y, en días despejados, a los Pirineos.",
       "media": "",
       "position": [
-        11.5,
-        1.2,
-        -9
+        -4.53,
+        3.72,
+        4.19
       ],
       "view": {
         "position": [
-          14.42,
-          1.56,
-          -6.6
+          9,
+          7,
+          11
         ],
         "target": [
-          11.59,
-          0.95,
-          -8.83
+          -5,
+          2.5,
+          0.5
         ],
         "cut": -1
-      },
-      "limit": 10
+      }
+    },
+    {
+      "title": "Recibidor",
+      "text": "Amplio recibidor con ventana panorámica en la planta de acceso, que distribuye las tres habitaciones dobles, el baño y el garaje.",
+      "media": "",
+      "position": [
+        -6.9,
+        4.47,
+        1.57
+      ],
+      "view": {
+        "position": [
+          -10.04,
+          4.45,
+          2.96
+        ],
+        "target": [
+          -5,
+          4.3,
+          2.4
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Habitación doble 1",
+      "text": "Una de las tres habitaciones dobles de la planta de acceso.",
+      "media": "",
+      "position": [
+        -6.89,
+        3.79,
+        -4.91
+      ],
+      "view": {
+        "position": [
+          -7.6,
+          4.7,
+          -2.9
+        ],
+        "target": [
+          -6.4,
+          3.7,
+          -5.4
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Habitación doble 2",
+      "text": "Habitación doble con dos camas individuales, en la planta de acceso.",
+      "media": "",
+      "position": [
+        -9.2,
+        3.74,
+        -4.73
+      ],
+      "view": {
+        "position": [
+          -8.6,
+          4.7,
+          -3.2
+        ],
+        "target": [
+          -9.9,
+          3.7,
+          -5.6
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Habitación doble 3",
+      "text": "Tercera habitación doble de la planta de acceso. La vivienda cuenta con armarios empotrados.",
+      "media": "",
+      "position": [
+        -6.44,
+        3.76,
+        -0.33
+      ],
+      "view": {
+        "position": [
+          -7.8,
+          4.7,
+          -1.4
+        ],
+        "target": [
+          -6.1,
+          3.6,
+          0.6
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Baño completo",
+      "text": "Baño de diseño moderno con lavabo, inodoro y ducha a ras de suelo.",
+      "media": "",
+      "position": [
+        -10.25,
+        4.11,
+        -1.2
+      ],
+      "view": {
+        "position": [
+          -9.4,
+          4.7,
+          -0.3
+        ],
+        "target": [
+          -10.6,
+          3.9,
+          -1.9
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Garaje y zona de servicio",
+      "text": "Garaje con zona de servicio: lavadora, calentador de agua y descalcificador.",
+      "media": "",
+      "position": [
+        -6.59,
+        3.94,
+        4.74
+      ],
+      "view": {
+        "position": [
+          -9,
+          4.7,
+          7
+        ],
+        "target": [
+          -5.8,
+          3.9,
+          4.6
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Salón-comedor",
+      "text": "Salón-comedor con zona de estar y espacio de trabajo, conectado mediante grandes ventanales correderos con la terraza, el jardín y la piscina.",
+      "media": "",
+      "position": [
+        -7.66,
+        0.52,
+        -0.65
+      ],
+      "view": {
+        "position": [
+          -5.4,
+          1.6,
+          -2.6
+        ],
+        "target": [
+          -9,
+          0.9,
+          2
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Confort y seguridad",
+      "text": "Aire acondicionado integrado frío/calor, sistema de alarma y conexión Wi-Fi en toda la vivienda.",
+      "media": "",
+      "position": [
+        -8.78,
+        2.59,
+        -1.86
+      ],
+      "view": {
+        "position": [
+          -6,
+          1.7,
+          -2
+        ],
+        "target": [
+          -12,
+          1.6,
+          -1
+        ],
+        "cut": -1
+      }
     },
     {
       "title": "Cocina",
-      "text": "",
+      "text": "Cocina completamente equipada con electrodomésticos Siemens y placa de inducción Bora.",
       "media": "",
       "position": [
-        7.43,
+        -8.38,
         1.05,
-        -9.69
+        -3.7
       ],
       "view": {
         "position": [
-          9.65,
-          1.42,
-          -9.29
+          -6.6,
+          1.6,
+          -1.9
         ],
         "target": [
-          6.57,
-          1.07,
-          -10.04
+          -8.9,
+          1,
+          -5
         ],
         "cut": -1
-      },
-      "limit": 10
+      }
+    },
+    {
+      "title": "Habitación principal",
+      "text": "Habitación principal con baño privado, en la misma planta que el salón. Lamas orientables para la protección solar.",
+      "media": "",
+      "position": [
+        -6.63,
+        0.68,
+        5.93
+      ],
+      "view": {
+        "position": [
+          -8.1,
+          1.6,
+          4.9
+        ],
+        "target": [
+          -6.3,
+          0.8,
+          7
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Baño privado",
+      "text": "Baño de la habitación principal, con lavabo, inodoro y ducha a ras de suelo.",
+      "media": "",
+      "position": [
+        -9.75,
+        1.28,
+        5.85
+      ],
+      "view": {
+        "position": [
+          -8.95,
+          1.6,
+          5.1
+        ],
+        "target": [
+          -10,
+          0.9,
+          6.4
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Terraza y piscina",
+      "text": "Piscina de agua salada y terraza, con salida directa desde el salón-comedor.",
+      "media": "",
+      "position": [
+        0.13,
+        -0.07,
+        3.67
+      ],
+      "view": {
+        "position": [
+          3.5,
+          3.5,
+          10
+        ],
+        "target": [
+          -1.5,
+          0,
+          1
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Jardín aterrazado",
+      "text": "Diseñado en 2024, con árboles frutales, riego por goteo y varias terrazas de sol y sombra. Es una parcela catastral independiente con zona edificable: posibilidad de caseta de jardín o segunda vivienda, sujeto a la normativa vigente.",
+      "media": "",
+      "position": [
+        9.98,
+        -4.23,
+        -4.58
+      ],
+      "view": {
+        "position": [
+          20,
+          9,
+          6
+        ],
+        "target": [
+          6,
+          -2,
+          -4
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Accesos y aparcamiento",
+      "text": "Parcela completamente vallada. En la parte superior, dos puertas con mando a distancia y una puerta peatonal; en la inferior, una puerta de apertura manual. Garaje y tres plazas de aparcamiento adicionales.",
+      "media": "",
+      "position": [
+        -12.7,
+        3.19,
+        5.65
+      ],
+      "view": {
+        "position": [
+          -23,
+          9,
+          12
+        ],
+        "target": [
+          -12,
+          3,
+          2.5
+        ],
+        "cut": -1
+      }
+    },
+    {
+      "title": "Paneles solares y agua",
+      "text": "Los paneles solares cubren aproximadamente la mitad del consumo energético. La propiedad dispone además de un depósito subterráneo de agua de 10 m³.",
+      "media": "",
+      "position": [
+        -6.76,
+        6.95,
+        6.46
+      ],
+      "view": {
+        "position": [
+          0,
+          12,
+          8
+        ],
+        "target": [
+          -7,
+          6,
+          -1
+        ],
+        "cut": -1
+      }
+    }
+  ],
+  "sceneButton": {
+    "label": "Exterior",
+    "icon": "exit",
+    "url": "../exterior/",
+    "view": ""
+  },
+  "startMode": "walk",
+  "ui": {
+    "sceneButton": true,
+    "peek": false,
+    "info": true,
+    "sound": true,
+    "fullscreen": true,
+    "views": false,
+    "walk": true,
+    "orbit": true,
+    "annotations": false,
+    "autoTour": false,
+    "sceneTabs": false,
+    "hint": false,
+    "brand": true,
+    "title": true
+  },
+  "scenes": [
+    {
+      "name": "Exterior",
+      "url": "../exterior/"
+    },
+    {
+      "name": "Interior",
+      "url": "../interior/"
     }
   ],
   "tour": {
@@ -345,67 +765,31 @@ const CONFIG = {
       89
     ]
   },
-  "turntable": {
-    "speed": 3,
-    "clockwise": true,
-    "idle": 0
+  "annotLimits": {
+    "yaw": 11,
+    "pitch": 6,
+    "zoom": 0.05
   },
-  "envelope": {
-    "auto": false,
-    "center": [
-      10,
-      2.85,
-      -7
-    ],
-    "size": [
-      15,
-      4.35,
-      19
-    ],
-    "rotationY": 0,
-    "corner": 15,
-    "standoffMin": 0.5,
-    "standoffMax": 120,
-    "sensitivity": 0.2,
-    "startInOrbit": false,
-    "vMin": 0,
-    "limits": [
-      0.29765873047993757,
-      0.7072018516438036
-    ]
+  "sky": {
+    "file": "background.webp",
+    "rotation": 0,
+    "intensity": 0.9
   },
-  "scenes": [
-    {
-      "name": "Exterior",
-      "url": "../exterior/"
-    },
-    {
-      "name": "Interior",
-      "url": "../interior/"
-    }
-  ],
-  "sceneButton": {
-    "label": "Salir",
-    "icon": "exit",
-    "url": "../exterior/",
-    "view": "Exterior"
-  },
-  "startMode": "walk",
-  "ui": {
-    "sceneButton": true,
-    "peek": false,
-    "info": true,
-    "sound": true,
-    "fullscreen": true,
-    "views": false,
-    "walk": false,
-    "orbit": false,
-    "annotations": false,
-    "autoTour": false,
-    "sceneTabs": false,
-    "hint": false,
-    "brand": true,
-    "title": true
+  "image": {
+    "lutAmount": 1,
+    "dehaze": 0.28,
+    "midtones": -0.1,
+    "shadows": 0.25,
+    "contrast": 1,
+    "highlights": -0.45,
+    "saturation": 1.29,
+    "vignette": 0.7,
+    "sharpness": 0.14,
+    "tint": 0,
+    "temperature": -0.18,
+    "vibrance": 0.32,
+    "exposure": -0.25,
+    "lut": "cine.cube"
   },
   "peek": {
     "label": "PEEK",
@@ -415,28 +799,30 @@ const CONFIG = {
     "url": "",
     "volume": 0.6
   },
-  "annotLimits": {
-    "yaw": 30,
-    "pitch": 15,
-    "zoom": 0.35
+  "turntable": {
+    "speed": 6,
+    "clockwise": false,
+    "idle": 0
   },
-  "start": {
-    "position": [
-      14.99,
-      1.39,
-      -6.69
+  "envelope": {
+    "auto": false,
+    "center": [
+      5.96,
+      4.85,
+      -0.91
     ],
-    "target": [
-      10,
-      1.3,
-      -9
+    "size": [
+      38.77,
+      13.75,
+      20.2
     ],
-    "cut": -1
-  },
-  "sky": {
-    "file": "cielo.webp",
-    "rotation": 0,
-    "intensity": 1
+    "rotationY": 0,
+    "corner": 3.2,
+    "standoffMin": 3,
+    "standoffMax": 36.78,
+    "sensitivity": 1,
+    "startInOrbit": true,
+    "vMin": 0.14
   }
 };
 
@@ -448,6 +834,14 @@ const PC_SCRIPTS = 'https://cdn.jsdelivr.net/npm/playcanvas@2.24.4/scripts/esm/'
 const { CameraControls } = await import(PC_SCRIPTS + 'camera-controls.mjs');
 const { GSplatShaderEffect } = await import(PC_SCRIPTS + 'gsplat/gsplat-shader-effect.mjs');
 
+// Estilo y textos COMUNES a todas las escenas del proyecto: comun.json en la carpeta del proyecto.
+// Si existe, manda sobre lo que hay en este archivo. El editor lo actualiza al guardar cualquier escena.
+const SHARED_KEYS = ['brand', 'project', 'style'];   // el sonido es de cada escena
+try {
+  const r = await fetch('../comun.json', { cache: 'no-cache' });
+  if (r.ok) { const sh = await r.json(); for (const k of SHARED_KEYS) if (sh[k]) CONFIG[k] = { ...CONFIG[k], ...sh[k] }; }
+} catch (e) { /* sin comun.json: se usan los de esta escena */ }
+
 const $ = (id) => document.getElementById(id);
 // valores por defecto para configuraciones guardadas con versiones anteriores del visor
 CONFIG.style ??= { background: CONFIG.background || '#0b0b0c', text: '#f2f0ec', accent: '#f2f0ec', font: 'Inter' };
@@ -456,6 +850,8 @@ CONFIG.transition ??= { speed: 1, fade: true };
 CONFIG.annotLimits ??= { yaw: 30, pitch: 15, zoom: 0.35 };
 // cielo: imagen panorámica 360° (equirectangular 2:1: .jpg, .png, .webp o .hdr) en la carpeta de la escena
 CONFIG.sky ??= { file: '', rotation: 0, intensity: 1 };
+// ajustes de imagen de esta escena (post-proceso). Todo neutro = sin post-proceso (más ligero en móvil)
+CONFIG.image ??= {};
 CONFIG.walk ??= { eyeHeight: 1.6, speed: 1.6, runSpeed: 3.2, start: CONFIG.views[0] ? { position: CONFIG.views[0].position, target: CONFIG.views[0].target } : { position: [0, 1.6, 0], target: [0, 1.6, -1] } };
 CONFIG.collision ??= { enabled: true, url: './collision.voxel.json', rotation: [0, 0, 180] };
 CONFIG.annotations ??= [];
@@ -474,9 +870,15 @@ CONFIG.peek ??= { label: 'PEEK', cut: 0 };
 // Sonido ambiente (opcional): archivo .mp3 en la carpeta de la escena
 CONFIG.sound ??= { url: '', volume: 0.6 };
 // ?view=Nombre → la escena empieza en esa vista (la usan los enlaces entre escenas)
+// inicio de la escena: el fijado en el editor; si arranca paseando y no hay, el inicio del paseo
+function homePose() {
+  if (CONFIG.start?.position) return CONFIG.start;
+  if (CONFIG.startMode === 'walk' && CONFIG.walk?.start?.position) return CONFIG.walk.start;
+  return null;
+}
 // Inicio: ?view=Nombre (al llegar desde la otra escena) > inicio fijado en el editor (CONFIG.start) > primera vista
-const START_VIEW = (() => { const n = (new URLSearchParams(location.search).get('view') || '').toLowerCase(); const i = CONFIG.views.findIndex((v) => v.name.toLowerCase() === n); return n && i >= 0 ? i : (CONFIG.start?.position ? -1 : 0); })();
-const START_POSE = START_VIEW >= 0 ? CONFIG.views[START_VIEW] : CONFIG.start;
+const START_VIEW = (() => { const n = (new URLSearchParams(location.search).get('view') || '').toLowerCase(); const i = CONFIG.views.findIndex((v) => v.name.toLowerCase() === n); return n && i >= 0 ? i : (homePose() ? -1 : 0); })();
+const START_POSE = START_VIEW >= 0 ? CONFIG.views[START_VIEW] : homePose();
 const ARRIVED = new URLSearchParams(location.search).has('view');
 CONFIG.cutEdge ??= { color: '#ffb36b', width: 0.06, strength: 0.5 };
 // giro automático alrededor del edificio (auto: true = centro, radio y altura calculados de la escena)
@@ -510,8 +912,18 @@ function applyStyle() {
   root.setProperty('--bg', s.background);
   root.setProperty('--fg', s.text);
   root.setProperty('--accent', s.accent);
-  const [r, g, b] = hexToRgb(s.text).map((v) => Math.round(v * 255));
-  root.setProperty('--muted', `rgba(${r},${g},${b},.55)`);
+  root.setProperty('--pin', s.pin || s.text);            // puntos de las anotaciones
+  root.setProperty('--pin-text', s.pinText || '#111111'); // números de los puntos
+  const rgba = (hex, a) => { const [r, g, b] = hexToRgb(hex).map((v) => Math.round(v * 255)); return `rgba(${r},${g},${b},${a})`; };
+  root.setProperty('--muted', rgba(s.text, .55));
+  root.setProperty('--line', rgba(s.text, .14));
+  root.setProperty('--soft', rgba(s.text, .08));
+  root.setProperty('--soft2', rgba(s.text, .16));
+  // paneles (info, anotaciones, pestañas de escenas) y botones de abajo
+  root.setProperty('--glass', rgba(s.panel || '#121214', s.panelAlpha ?? .55));
+  root.setProperty('--btn-bg', rgba(s.button || '#2a2520', s.buttonAlpha ?? .88));
+  root.setProperty('--btn-fg', s.buttonText || '#f3ead8');
+  root.setProperty('--btn-hover', rgba(s.buttonText || '#f3ead8', .6));
   root.setProperty('--font', `"${s.font}", system-ui, -apple-system, Segoe UI, sans-serif`);
   if (s.font && s.font !== 'Inter') {
     const href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(s.font)}:wght@400;500;600&display=swap`;
@@ -682,6 +1094,115 @@ async function applySky() {
 }
 applySky();
 
+/* ---------- Ajustes de imagen (exposición, contraste, color...) ---------- */
+const IMAGE_DEFAULTS = { exposure: 0, contrast: 1, highlights: 0, shadows: 0, midtones: 0, saturation: 1, vibrance: 0,
+  temperature: 0, tint: 0, dehaze: 0, sharpness: 0, vignette: 0 };
+let camFrame = null, imageBypass = false;
+function imageIsNeutral(I) {
+  if (I.lut && (I.lutAmount ?? 1) > 0) return false;
+  return Object.keys(IMAGE_DEFAULTS).every((k) => Math.abs((I[k] ?? IMAGE_DEFAULTS[k]) - IMAGE_DEFAULTS[k]) < 1e-4);
+}
+/* LUT: archivo .cube (de Premiere, Resolve, Lightroom…) o tira .png de 256×16. Se busca en la carpeta de la
+   escena, en la del proyecto y en <proyecto>/luts/. Se remuestrea a 16×16×16, que es lo que usa el motor. */
+const lutCache = new Map();
+function lutTexture(data) {        // data(r, g, b) → [r, g, b] en 0..1, con r, g, b en 0..1
+  const N = 16, px = new Uint8Array(N * N * N * 4);
+  for (let g = 0; g < N; g++) for (let b = 0; b < N; b++) for (let r = 0; r < N; r++) {
+    const c = data(r / (N - 1), g / (N - 1), b / (N - 1)), i = (g * N * N + b * N + r) * 4;
+    px[i] = Math.round(Math.max(0, Math.min(1, c[0])) * 255); px[i + 1] = Math.round(Math.max(0, Math.min(1, c[1])) * 255);
+    px[i + 2] = Math.round(Math.max(0, Math.min(1, c[2])) * 255); px[i + 3] = 255;
+  }
+  const tex = new pc.Texture(app.graphicsDevice, { name: 'lut', width: N * N, height: N, format: pc.PIXELFORMAT_SRGBA8, mipmaps: false,
+    minFilter: pc.FILTER_LINEAR, magFilter: pc.FILTER_LINEAR, addressU: pc.ADDRESS_CLAMP_TO_EDGE, addressV: pc.ADDRESS_CLAMP_TO_EDGE });
+  tex.lock().set(px); tex.unlock();
+  return tex;
+}
+function parseCube(txt) {
+  let n = 0, lo = [0, 0, 0], hi = [1, 1, 1];
+  const v = [];
+  for (const line of txt.split(/\r?\n/)) {
+    const t = line.trim(); if (!t || t[0] === '#') continue;
+    const w = t.split(/\s+/);
+    if (w[0] === 'LUT_3D_SIZE') n = parseInt(w[1]);
+    else if (w[0] === 'DOMAIN_MIN') lo = w.slice(1, 4).map(Number);
+    else if (w[0] === 'DOMAIN_MAX') hi = w.slice(1, 4).map(Number);
+    else if (w[0] === 'LUT_1D_SIZE') throw new Error('Es un LUT 1D: hace falta uno 3D');
+    else if (/^[-+.\d]/.test(w[0]) && w.length >= 3) v.push(+w[0], +w[1], +w[2]);
+  }
+  if (!n || v.length < n * n * n * 3) throw new Error('No parece un .cube 3D válido');
+  const at = (r, g, b) => (r + n * (g + n * b)) * 3;      // el rojo cambia más rápido
+  return (r, g, b) => {
+    const f = [r, g, b].map((x, k) => Math.max(0, Math.min(1, (x - lo[k]) / (hi[k] - lo[k]))) * (n - 1));
+    const i0 = f.map((x) => Math.min(n - 2, Math.floor(x))), d = f.map((x, k) => x - i0[k]), out = [0, 0, 0];
+    for (let c = 0; c < 8; c++) {
+      const o = [c & 1, (c >> 1) & 1, (c >> 2) & 1], wgt = o.reduce((a, oo, k) => a * (oo ? d[k] : 1 - d[k]), 1);
+      if (!wgt) continue;
+      const j = at(i0[0] + o[0], i0[1] + o[1], i0[2] + o[2]);
+      out[0] += v[j] * wgt; out[1] += v[j + 1] * wgt; out[2] += v[j + 2] * wgt;
+    }
+    return out;
+  };
+}
+async function loadLut(name) {
+  if (lutCache.has(name)) return lutCache.get(name);
+  const p = (async () => {
+    const tries = /^(https?:)?\/|^\.\.?\//.test(name) ? [name] : [name, '../' + name, '../luts/' + name];
+    for (const u of tries) {
+      const r = await fetch(u).catch(() => null);
+      if (!r || !r.ok) continue;
+      if (/\.png$|\.jpe?g$|\.webp$/i.test(u)) {
+        const bmp = await createImageBitmap(await r.blob());
+        if (bmp.width !== 256 || bmp.height !== 16) throw new Error('La tira .png tiene que medir 256×16');
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 16;
+        const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0); const d = cx.getImageData(0, 0, 256, 16).data;
+        return lutTexture((rr, gg, bb) => { const i = (Math.round(gg * 15) * 256 + Math.round(bb * 15) * 16 + Math.round(rr * 15)) * 4; return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; });
+      }
+      return lutTexture(parseCube(await r.text()));
+    }
+    throw new Error('No encuentro ' + name);
+  })();
+  lutCache.set(name, p);
+  p.catch(() => lutCache.delete(name));
+  return p;
+}
+let lutWant = '';
+function applyLut(I) {
+  const L = camFrame.colorLUT, name = (I.lut || '').trim();
+  lutWant = name;
+  if (!name || (I.lutAmount ?? 1) <= 0) { L.enabled = false; L.texture = null; return; }
+  L.intensity = Math.max(0, Math.min(1, I.lutAmount ?? 1));
+  loadLut(name).then((tex) => {
+    if (lutWant !== name || !camFrame) return;
+    L.texture = tex; L.enabled = true; camFrame.update();
+    if (EDIT) $('edStatus').textContent = 'LUT cargado: ' + name;
+  }).catch((e) => { console.warn('LUT:', e.message); if (EDIT && lutWant === name) $('edStatus').textContent = 'LUT: ' + e.message; L.texture = null; L.enabled = false; camFrame?.update(); });
+}
+function applyImage() {
+  const I = { ...IMAGE_DEFAULTS, ...(CONFIG.image || {}) };
+  if (imageBypass || imageIsNeutral(I) || !pc.CameraFrame) { if (camFrame) camFrame.enabled = false; return; }
+  if (!camFrame) camFrame = new pc.CameraFrame(app, camera.camera);
+  camFrame.enabled = true;
+  const g = camFrame.grading;
+  g.enabled = true;
+  g.brightness = Math.pow(2, I.exposure);
+  g.contrast = I.contrast;
+  g.saturation = I.saturation;
+  // temperatura (azul ↔ ámbar) y matiz (verde ↔ magenta), sin cambiar el brillo general
+  const r = 1 + 0.3 * I.temperature, gr = 1 - 0.25 * I.tint, b = 1 - 0.3 * I.temperature;
+  const lum = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
+  g.tint = new pc.Color(r / lum, gr / lum, b / lum, 1);
+  const ce = camFrame.colorEnhance;
+  ce.enabled = !!(I.shadows || I.highlights || I.midtones || I.vibrance || I.dehaze);
+  ce.shadows = I.shadows; ce.highlights = I.highlights; ce.midtones = I.midtones;
+  ce.vibrance = I.vibrance; ce.dehaze = I.dehaze;
+  camFrame.rendering.sharpness = I.sharpness;
+  const v = camFrame.vignette;
+  v.enabled = I.vignette > 0; v.intensity = I.vignette; v.inner = 0.45; v.outer = 1.15; v.curvature = 0.5;
+  applyLut(I);
+  camFrame.update();
+}
+applyImage();
+
 const v0 = START_POSE || { position: [0, 2, 8], target: [0, 0, 0] };
 camera.setPosition(...v0.position);
 const controls = camera.script.create(CameraControls, {
@@ -717,7 +1238,8 @@ asset.ready(() => {
   cut = splat.script.create(CutEffect);
   if (vox) scheduleNav();
   autoEnvelope();
-  setTimeout(() => { if (walk.on || flight) return; if (CONFIG.startMode === 'walk') enterWalk(); else if (CONFIG.startMode === 'orbit') enterOrbit(false, START_VIEW < 0 ? CONFIG.start.orbit : null); }, 600);
+  setTimeout(() => { if (walk.on || flight) return; if (CONFIG.startMode === 'walk') enterWalk(); else if (CONFIG.startMode === 'orbit') enterOrbit(false, START_VIEW < 0 ? CONFIG.start?.orbit : null); }, 600);
+  autoFrameViews();
   const v = START_POSE;
   if (v && typeof v.cut === 'number') cut.cutIndex = v.cut;
   setActive('cut', cut.cutIndex);
@@ -728,6 +1250,27 @@ asset.ready(() => {
 });
 app.assets.add(asset);
 app.assets.load(asset);
+
+/* ---------- Encuadre automático (vistas con auto: true) ----------
+   Calcula el centro y tamaño de la escena ignorando el 5 % de splats más alejados (flotantes). */
+function autoFrameViews() {
+  const autos = CONFIG.views.filter((v) => v.auto);
+  if (!autos.length) return;
+  const C = asset.resource?.centers;
+  if (!C) return;
+  const n = C.length / 3, step = Math.max(1, Math.floor(n / 20000));
+  const m = splat.getWorldTransform(), p = new pc.Vec3(), xs = [], ys = [], zs = [];
+  for (let i = 0; i < n; i += step) { p.set(C[i * 3], C[i * 3 + 1], C[i * 3 + 2]); m.transformPoint(p, p); xs.push(p.x); ys.push(p.y); zs.push(p.z); }
+  const q = (a, f) => { a.sort((x, y) => x - y); return a[Math.floor(f * (a.length - 1))]; };
+  const lo = new pc.Vec3(q(xs, 0.05), q(ys, 0.05), q(zs, 0.05)), hi = new pc.Vec3(q(xs, 0.95), q(ys, 0.95), q(zs, 0.95));
+  const c = lo.clone().add(hi).mulScalar(0.5), size = Math.max(hi.x - lo.x, hi.z - lo.z, 2);
+  const r = (v) => Math.round(v * 100) / 100;
+  autos.forEach((v) => {
+    v.target = [c.x, lo.y, c.z].map(r);
+    v.position = [c.x + size * 0.55, lo.y + size * 0.6, c.z + size * 0.75].map(r);
+  });
+  if (CONFIG.views[currentView]?.auto) placeCamera(v3(CONFIG.views[currentView].position), v3(CONFIG.views[currentView].target));
+}
 
 /* ---------- Vistas, corte, tour ---------- */
 let currentView = START_VIEW;
@@ -949,7 +1492,11 @@ function exitOrbit() {
 }
 // compatibilidad con el resto del visor (vistas, paseo, tour llaman a stopTurntable)
 function stopTurntable() { exitOrbit(); }
-function toggleTurntable() { env.on ? exitOrbit() : enterOrbit(false); }
+function toggleTurntable() {
+  if (env.on) { exitOrbit(); return; }
+  if (cut && cut.cutIndex >= 0) setCut(-1, true);   // al entrar en órbita se cierran los cortes (PLANTA)
+  enterOrbit(false);
+}
 function toggleAutoRotate() { if (!env.on) enterOrbit(true); else env.auto = !env.auto; }
 
 // entrada: arrastrar, rueda y pellizco (solo en modo órbita)
@@ -1029,13 +1576,13 @@ app.on('update', (dt) => {
   envSurface(g, env.s, env.v, _eP, _eN);
   // si entre la fachada y la cámara hay un árbol, muro… la cámara se pone delante (como en los videojuegos)
   let dUse = env.d;
-  if (vox && CONFIG.collision.enabled) {
+  if (vox && CONFIG.collision.enabled && E.avoid !== false) {   // se desactiva en el editor: Órbita del edificio
     _eL.copy(_eN).mulScalar(0.8).add(_eP);
     const hit = raycastWorld(_eL, _eN, env.d);
     if (hit) dUse = Math.max(0.6, Math.min(env.d, 0.8 + hit.dist - 0.5));
   }
   if (env.dc === undefined) env.dc = dUse;
-  env.dc += (dUse - env.dc) * (1 - Math.exp(-dt / (dUse < env.dc ? 0.06 : 0.4)));
+  env.dc += (dUse - env.dc) * (1 - Math.exp(-dt / (dUse < env.dc ? 0.18 : 0.5)));
   _P.copy(_eN).mulScalar(env.dc).add(_eP);
   // entrada suave desde donde estaba la cámara
   if (env.k < 1) {
@@ -1068,7 +1615,7 @@ function goToView(i) {
 /* PEEK / PLANTA: quita el techo. Si tiene cámara propia (CONFIG.peek.view) vuela a ella;
    al desactivarlo vuelve al inicio de la escena (y a su modo: órbita, paseo o libre). */
 function goHome() {
-  const st = CONFIG.start?.position ? CONFIG.start : CONFIG.views[0]; if (!st) return;
+  const st = homePose() || CONFIG.views[0]; if (!st) return;
   toggleTour(false);
   travelTo(v3(st.position), v3(st.target), -1, false);
   const after = () => {
@@ -1182,10 +1729,19 @@ function buildBar() {
 let soundOn = false, audioEl = null;
 function toggleSound() {
   if (!CONFIG.sound.url) return;
-  if (!audioEl) { audioEl = new Audio(CONFIG.sound.url); audioEl.loop = true; }
+  if (!audioEl) {
+    // busca el audio en la carpeta de la escena y, si no está, en la del proyecto
+    audioEl = new Audio(CONFIG.sound.url); audioEl.loop = true;
+    const url = CONFIG.sound.url, el = audioEl;
+    if (!/^(https?:|\/|\.\.\/)/.test(url)) el.addEventListener('error', () => {
+      if (el.dataset.tried) return; el.dataset.tried = '1';
+      el.src = '../' + url; if (soundOn) el.play().catch(() => { soundOn = false; buildBar(); });
+    });
+  }
   audioEl.volume = CONFIG.sound.volume ?? 0.6;
   soundOn = !soundOn;
   soundOn ? audioEl.play().catch(() => { soundOn = false; buildBar(); }) : audioEl.pause();
+  try { sessionStorage.setItem('umbralSound', soundOn ? '1' : '0'); } catch (e) {}   // se recuerda al cambiar de escena
   const b = $('btnSound'); if (b) b.innerHTML = ICONS[soundOn ? 'sound' : 'mute'];
 }
 
@@ -1511,7 +2067,9 @@ function groundBelow(x, feetY, z) {
   return hs[Math.floor(hs.length / 2)];
 }
 function placeWalkCamera() {
-  camera.setPosition(walk.feet.x, walk.feet.y + CONFIG.walk.eyeHeight, walk.feet.z);
+  const off = walk.eyeOff ? walk.eyeOff * Math.exp(-(performance.now() - walk.eyeOffT) / 250) : 0;
+  if (walk.eyeOff && Math.abs(off) < 0.002) walk.eyeOff = 0;
+  camera.setPosition(walk.feet.x, walk.feet.y + CONFIG.walk.eyeHeight + off, walk.feet.z);
   camera.setEulerAngles(walk.pitch, walk.yaw, 0);
 }
 function fadeSwap(fn) {
@@ -1528,7 +2086,13 @@ function enterWalk(instant = false) {
   let start = null;
   if (p.y < 3.2 && !solidAt(p.x, p.y, p.z)) {
     const g = groundBelow(p.x, p.y - CONFIG.walk.eyeHeight + 0.2, p.z);
-    if (g !== null) start = { feet: new pc.Vec3(p.x, g, p.z), yaw: camera.getEulerAngles().y };
+    if (g !== null) {
+      // sigue mirando exactamente hacia donde mira la cámara (sin saltos de giro ni de inclinación)
+      camera.getRotation().transformVector(pc.Vec3.FORWARD, _fw);
+      start = { feet: new pc.Vec3(p.x, g, p.z), yaw: Math.atan2(-_fw.x, -_fw.z) * 180 / Math.PI,
+        pitch: Math.max(-60, Math.min(60, Math.asin(Math.max(-1, Math.min(1, _fw.y))) * 180 / Math.PI)),
+        eyeOff: p.y - (g + CONFIG.walk.eyeHeight) };
+    }
   }
   if (!start) {
     const s = CONFIG.walk.start, P = v3(s.position), T = v3(s.target);
@@ -1536,8 +2100,9 @@ function enterWalk(instant = false) {
     start = { feet: new pc.Vec3(P.x, g ?? P.y - CONFIG.walk.eyeHeight, P.z), yaw: Math.atan2(-(T.x - P.x), -(T.z - P.z)) * 180 / Math.PI };
   }
   (instant ? (fn) => fn() : fadeSwap)(() => {
-    walk.on = true; walk.vy = 0; walk.pitch = 0;
+    walk.on = true; walk.vy = 0; walk.pitch = start.pitch ?? 0;
     walk.feet.copy(start.feet); walk.yaw = start.yaw;
+    walk.eyeOff = start.eyeOff || 0; walk.eyeOffT = performance.now();   // la altura de los ojos se ajusta suave
     controls.enabled = false;
     placeWalkCamera();
     document.body.classList.add('walking');
@@ -1860,6 +2425,8 @@ function closeAnnotation() {
 // solo el botón Cerrar del panel reactiva el paseo (si estabas paseando al abrir la anotación)
 function closeAnnotationByUser() {
   closeAnnotation();
+  // escena que arranca paseando (interior): al cerrar vuelve al inicio y activa el paseo
+  if (CONFIG.startMode === 'walk') { resumeWalkOnClose = false; goHome(); return; }
   if (!resumeWalkOnClose) return;
   resumeWalkOnClose = false;
   const go = () => { if (!walk.on) enterWalk(camera.getPosition().y < 3.2); };
@@ -1916,6 +2483,8 @@ app.on('update', () => {
 
 refreshAnnotations();
 buildBar();
+// si venía con el sonido activado de la otra escena, sigue sonando (con el audio de esta escena)
+try { if (!EDIT && CONFIG.ui.sound && CONFIG.sound.url && sessionStorage.getItem('umbralSound') === '1') toggleSound(); } catch (e) {}
 loadCollision().then(() => { if (vox && splat) scheduleNav(); const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.'; });
 
 /* ---------- Cajas de corte en verde (?debug y ?edit) ---------- */
@@ -2001,6 +2570,7 @@ if (EDIT) {
   #ed button.add { width: 100%; border: 1px dashed #444; background: transparent; padding: 8px; }
   #ed .sl { display: grid; grid-template-columns: 14px 1fr 64px; gap: 6px; align-items: center; color: #888; }
   #ed .sl input[type=range] { width: 100%; accent-color: #f5c84a; }
+  #ed .sl.wl { grid-template-columns: 76px 1fr 58px; }
   #ed .note { color: #888; font-size: 11px; }
   #ed .toast { color: #8f8; font-size: 11px; }
   body.editing .top { right: 360px; } body.editing .bar { left: calc(50% - 180px); }
@@ -2086,6 +2656,9 @@ if (EDIT) {
       const r = await fetch('/__save?path=' + encodeURIComponent(location.pathname), { method: 'POST', headers: { 'Content-Type': 'text/html; charset=utf-8' }, body: html });
       if (r.ok) {
         dirty = false;
+        // estilo y textos comunes → comun.json (los usan todas las escenas del proyecto)
+        const shared = {}; for (const k of ['brand', 'project', 'style']) shared[k] = CONFIG[k];
+        await fetch('/__comun?path=' + encodeURIComponent(location.pathname), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(shared, null, 2) }).catch(() => {});
         $('edStatus').textContent = `Guardado ✓ ${new Date().toLocaleTimeString().slice(0, 5)}`; $('edStatus').className = 'toast';
         return true;
       }
@@ -2189,7 +2762,7 @@ if (EDIT) {
         h('div', { class: 'row' },
           h('input', { type: 'text', value: v.name, oninput: (e) => { v.name = e.target.value; changed(); } }),
           h('button', { title: 'Ir a esta vista', onclick: () => goToView(i) }, 'Ir'),
-          h('button', { title: 'Guardar el encuadre actual en esta vista', onclick: () => { Object.assign(v, here()); changed(); renderViews(); } }, 'Fijar aquí')),
+          h('button', { title: 'Guardar el encuadre actual en esta vista', onclick: () => { Object.assign(v, here()); delete v.auto; changed(); renderViews(); } }, 'Fijar aquí')),
         h('div', { class: 'row' }, cutSel,
           h('button', { title: 'Subir', onclick: () => { if (i > 0) { CONFIG.views.splice(i - 1, 0, CONFIG.views.splice(i, 1)[0]); changed(); renderViews(); } } }, '↑'),
           h('button', { title: 'Bajar', onclick: () => { if (i < CONFIG.views.length - 1) { CONFIG.views.splice(i + 1, 0, CONFIG.views.splice(i, 1)[0]); changed(); renderViews(); } } }, '↓'),
@@ -2337,10 +2910,11 @@ if (EDIT) {
 
   const envBox = h('div', { class: 'sec', style: 'padding:0' });
   function renderEnv() {
-    const E = CONFIG.envelope, T = CONFIG.turntable, man = () => { E.auto = false; };
+    const E = CONFIG.envelope, T = CONFIG.turntable, man = () => { E.auto = false; if (env.on) exitOrbit(); };
     envBox.innerHTML = '';
     const cx = E.center, sz = E.size;
     envBox.append(
+      h('div', { class: 'note' }, 'También puedes moverla en la escena: arrastra las flechas (X rojo · Y verde · Z azul) para moverla y los cuadrados para estirar esa cara.'),
       h('div', { class: 'note' }, 'Caja alrededor del edificio (azul): centro (m)'),
       slider('X', () => cx[0], (v) => { cx[0] = v; man(); }, cx[0] - 25, cx[0] + 25, 0.05),
       slider('Y', () => cx[1], (v) => { cx[1] = v; man(); }, cx[1] - 10, cx[1] + 10, 0.05),
@@ -2384,6 +2958,129 @@ if (EDIT) {
       '');
   }
   renderEnv();
+
+  /* Flechas sobre la caja de la órbita (visibles con «Órbita del edificio» abierta):
+     flechas = mover (X rojo · Y verde · Z azul, en los ejes de la caja) · cuadrados = estirar esa cara */
+  const envGizmo = (() => {
+    const cols = { x: new pc.Color(1, 0.3, 0.3), y: new pc.Color(0.35, 1, 0.4), z: new pc.Color(0.35, 0.6, 1) };
+    const hot = new pc.Color(1, 0.85, 0.2);
+    const q = new pc.Quat(), C = new pc.Vec3(), A = new pc.Vec3(), B = new pc.Vec3(), U = new pc.Vec3(), W = new pc.Vec3(), sp = new pc.Vec3(), sp2 = new pc.Vec3();
+    let hover = null, drag = null, secEl = null;
+    const visible = () => {
+      if (!showBoxes || $('ed')?.style.display === 'none') return false;
+      secEl ||= [...document.querySelectorAll('#ed details')].find((d) => d.querySelector('summary')?.textContent === 'Órbita del edificio');
+      return !!secEl?.open;
+    };
+    const axis = (k, out) => { q.setFromEulerAngles(0, CONFIG.envelope.rotationY || 0, 0); out.set(k === 'x' ? 1 : 0, k === 'y' ? 1 : 0, k === 'z' ? 1 : 0); return q.transformVector(out, out); };
+    const len = () => { const S = CONFIG.envelope.size; return Math.max(1.2, 0.3 * Math.max(S[0], S[1], S[2])); };
+    // elementos: flecha (de centro a punta) y asa de cara (en el centro de la cara +X, +Y, +Z)
+    function items() {
+      const E = CONFIG.envelope, out = [];
+      C.set(E.center[0], E.center[1], E.center[2]);
+      for (const k of ['x', 'y', 'z']) {
+        const a = axis(k, new pc.Vec3());
+        out.push({ type: 'move', k, a, p0: C.clone(), p1: a.clone().mulScalar(len()).add(C) });
+        const half = E.size[{ x: 0, y: 1, z: 2 }[k]] / 2;
+        out.push({ type: 'size', k, a, p0: a.clone().mulScalar(half).add(C) });
+      }
+      return out;
+    }
+    const toScreen = (p, out) => { camera.camera.worldToScreen(p, out); return out; };
+    const inFront = (p) => W.copy(p).sub(camera.getPosition()).dot(camera.forward) > 0.05;
+    function pick(mx, my) {
+      let best = null, bd = 14;
+      for (const it of items()) {
+        if (!inFront(it.p0)) continue;
+        toScreen(it.p0, sp);
+        let d;
+        if (it.type === 'size') d = Math.hypot(mx - sp.x, my - sp.y) - 3;
+        else {
+          if (!inFront(it.p1)) continue;
+          toScreen(it.p1, sp2);
+          const vx = sp2.x - sp.x, vy = sp2.y - sp.y, L2 = vx * vx + vy * vy || 1;
+          const t = Math.max(0.2, Math.min(1, ((mx - sp.x) * vx + (my - sp.y) * vy) / L2));   // sin el arranque, que se solapa con las demás
+          d = Math.hypot(mx - (sp.x + vx * t), my - (sp.y + vy * t));
+        }
+        if (d < bd) { bd = d; best = it; }
+      }
+      return best;
+    }
+    const sameItem = (a, b) => a && b && a.type === b.type && a.k === b.k;
+    function draw() {
+      if (!visible()) return;
+      const pts = [], colsOut = [];
+      let thick = null;   // líneas gruesas: varias paralelas alrededor del eje
+      const seg = (a, b, c) => {
+        pts.push(a, b); colsOut.push(c, c);
+        if (thick) for (const o of thick) { pts.push(a.clone().add(o), b.clone().add(o)); colsOut.push(c, c); }
+      };
+      const cam = camera.getPosition();
+      for (const it of items()) {
+        const c = (sameItem(it, drag?.it) || (!drag && sameItem(it, hover))) ? hot : cols[it.k];
+        // dos vectores perpendiculares al eje para dibujar punta y cuadrado
+        U.cross(it.a, W.copy(cam).sub(it.p0).normalize()); if (U.lengthSq() < 1e-6) U.set(0, 1, 0); U.normalize();
+        const V = new pc.Vec3().cross(it.a, U).normalize();
+        const s = it.p0.distance(cam) * 0.025, t = s * 0.07;
+        thick = [U.clone().mulScalar(t), U.clone().mulScalar(-t), V.clone().mulScalar(t), V.clone().mulScalar(-t)];
+        if (it.type === 'move') {
+          seg(it.p0, it.p1, c);
+          const base = it.a.clone().mulScalar(-s * 2.2).add(it.p1);
+          for (const d of [U, V]) {
+            seg(it.p1, d.clone().mulScalar(s * 0.9).add(base), c);
+            seg(it.p1, d.clone().mulScalar(-s * 0.9).add(base), c);
+            seg(d.clone().mulScalar(s * 0.9).add(base), d.clone().mulScalar(-s * 0.9).add(base), c);
+          }
+        } else {
+          const p = it.p0, k = s * 1.1;
+          const c1 = p.clone().add(U.clone().mulScalar(k)).add(V.clone().mulScalar(k)), c2 = p.clone().add(U.clone().mulScalar(-k)).add(V.clone().mulScalar(k));
+          const c3 = p.clone().add(U.clone().mulScalar(-k)).add(V.clone().mulScalar(-k)), c4 = p.clone().add(U.clone().mulScalar(k)).add(V.clone().mulScalar(-k));
+          seg(c1, c2, c); seg(c2, c3, c); seg(c3, c4, c); seg(c4, c1, c); seg(c1, c3, c); seg(c2, c4, c);
+        }
+      }
+      app.drawLines(pts, colsOut, false);
+    }
+    app.on('update', draw);
+    const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target !== canvas || e.button !== 0 || placing !== null || !visible()) return;
+      const [mx, my] = local(e), it = pick(mx, my);
+      if (!it) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (env.on) exitOrbit();
+      const E = CONFIG.envelope;
+      toScreen(it.p0, sp); toScreen(B.copy(it.a).add(it.p0), sp2);
+      const vx = sp2.x - sp.x, vy = sp2.y - sp.y, ppu = Math.hypot(vx, vy);
+      if (ppu < 2) return;                                  // el eje apunta a la cámara: gira un poco la vista
+      drag = { it, id: e.pointerId, mx, my, dx: vx / ppu, dy: vy / ppu, ppu, c0: [...E.center], s0: [...E.size] };
+      canvas.setPointerCapture?.(e.pointerId);
+      controls.enabled = false;
+    }, true);
+    window.addEventListener('pointermove', (e) => {
+      if (e.target !== canvas && !drag) return;
+      const [mx, my] = local(e);
+      if (!drag) {
+        if (!visible()) { if (hover) { hover = null; canvas.style.cursor = ''; } return; }
+        const it = pick(mx, my);
+        if (!sameItem(it, hover)) { hover = it; canvas.style.cursor = it ? (it.type === 'move' ? 'move' : 'ew-resize') : ''; }
+        return;
+      }
+      if (e.pointerId !== drag.id) return;
+      e.stopImmediatePropagation();
+      const E = CONFIG.envelope, it = drag.it, i = { x: 0, y: 1, z: 2 }[it.k];
+      let d = ((mx - drag.mx) * drag.dx + (my - drag.my) * drag.dy) / drag.ppu;   // metros a lo largo del eje
+      if (it.type === 'size') { d = Math.max(0.5 - drag.s0[i], d); E.size[i] = r2(drag.s0[i] + d); }
+      const mv = it.type === 'move' ? d : d / 2;          // estirar una cara mueve el centro la mitad
+      for (let j = 0; j < 3; j++) E.center[j] = r2(drag.c0[j] + it.a[['x', 'y', 'z'][j]] * mv);
+      E.auto = false;
+    }, true);
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag = null; controls.enabled = !env.on && !walk.on;
+      changed(false); renderEnv();
+    };
+    window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
+    return { draw };
+  })();
   const W = CONFIG.walk, C = CONFIG.collision;
   const walkSec = section('Paseo y colisiones', false,
     h('div', { class: 'note', id: 'edVox' }, vox ? 'Mapa de colisiones cargado ✓' : 'Cargando mapa de colisiones…'),
@@ -2479,7 +3176,7 @@ if (EDIT) {
         sw('Info', 'info'),
         sw('Sonido', 'sound', 'necesita un archivo de audio'),
         h('div', { class: 'row' },
-          text('Audio ambiente (.mp3 en la carpeta)', () => CONFIG.sound.url, (v) => { CONFIG.sound.url = v.trim(); audioEl = null; }),
+          text('Audio ambiente de esta escena (.mp3 en su carpeta o en la del proyecto)', () => CONFIG.sound.url, (v) => { CONFIG.sound.url = v.trim(); audioEl?.pause(); audioEl = null; soundOn = false; }),
           num('Volumen 0–1', () => CONFIG.sound.volume, (v) => CONFIG.sound.volume = Math.max(0, Math.min(1, v)), 0.05)),
         sw('Pantalla completa', 'fullscreen'),
         sw('Botones de vistas', 'views'),
@@ -2511,12 +3208,16 @@ if (EDIT) {
       h('div', { class: 'row' },
         h('button', { onclick: () => toggleTurntable() }, 'Entrar / salir'),
         h('button', { onclick: () => toggleAutoRotate() }, 'Giro automático')),
+      h('label', { style: 'display:flex;gap:8px;align-items:center' },
+        h('input', { type: 'checkbox', checked: CONFIG.envelope.avoid !== false, onchange: (e) => { CONFIG.envelope.avoid = e.target.checked; changed(false); } }),
+        'Esquivar árboles y muros (la cámara se acerca si hay algo delante)'),
       CONFIG.cuts.length ? h('div', { class: 'row' }, ...CONFIG.cuts.map((c) => h('button', { title: 'Usa la huella de este corte como caja (con la altura actual)', onclick: () => {
-        const E = CONFIG.envelope; E.center = [c.center[0], E.center[1], c.center[2]]; E.size = [c.size[0], E.size[1], c.size[2]]; E.rotationY = c.rotationY || 0; E.auto = false; changed(false); renderEnv();
+        const E = CONFIG.envelope; E.center = [c.center[0], E.center[1], c.center[2]]; E.size = [c.size[0], E.size[1], c.size[2]]; E.rotationY = c.rotationY || 0; E.auto = false; if (env.on) exitOrbit(); changed(false); renderEnv();
       } }, `Caja = huella de "${c.name}"`))) : '',
-      h('button', { title: 'Centra la caja en el punto al que miras', onclick: () => { const f = lookTarget(), E = CONFIG.envelope; E.center = [r2(f.x), E.center[1], r2(f.z)]; E.auto = false; changed(false); renderEnv(); } }, 'Centrar caja en donde miras'),
+      h('button', { title: 'Centra la caja en el punto al que miras', onclick: () => { const f = lookTarget(), E = CONFIG.envelope; E.center = [r2(f.x), E.center[1], r2(f.z)]; E.auto = false; if (env.on) exitOrbit(); changed(false); renderEnv(); } }, 'Centrar caja en donde miras'),
       envBox),
     section('Textos', false,
+      h('div', { class: 'note' }, 'Los textos y el estilo son comunes a todas las escenas del proyecto: al guardar se copian a comun.json y las demás escenas los usan al abrirse.'),
       text('Nombre', () => B.name, (v) => B.name = v),
       text('Rol', () => B.role, (v) => B.role = v),
       text('Enlace', () => B.link, (v) => B.link = v),
@@ -2525,8 +3226,19 @@ if (EDIT) {
       text('Texto de info (admite HTML)', () => P.info, (v) => P.info = v, true),
       text('Créditos', () => P.credits, (v) => P.credits = v)),
     section('Estilo', false,
-      h('div', { class: 'row' }, color('Fondo', () => S.background, (v) => S.background = v),
-        color('Texto', () => S.text, (v) => S.text = v), color('Acento', () => S.accent, (v) => S.accent = v)),
+      h('div', { class: 'note' }, 'Textos y paneles (título, info, anotaciones, pestañas de escenas)'),
+      h('div', { class: 'row' }, color('Texto', () => S.text, (v) => S.text = v),
+        color('Paneles', () => S.panel || '#121214', (v) => S.panel = v), color('Acento', () => S.accent, (v) => S.accent = v)),
+      (() => { const el = slider('Opacidad', () => S.panelAlpha ?? 0.55, (v) => { S.panelAlpha = v; applyStyle(); }, 0, 1, 0.01); el.classList.add('wl'); return el; })(),
+      h('div', { class: 'note' }, 'Botones de abajo (ENTER, PLANTA, iconos)'),
+      h('div', { class: 'row' }, color('Fondo', () => S.button || '#2a2520', (v) => S.button = v),
+        color('Iconos y texto', () => S.buttonText || '#f3ead8', (v) => S.buttonText = v)),
+      (() => { const el = slider('Opacidad', () => S.buttonAlpha ?? 0.88, (v) => { S.buttonAlpha = v; applyStyle(); }, 0, 1, 0.01); el.classList.add('wl'); return el; })(),
+      h('div', { class: 'note' }, 'Puntos de las anotaciones'),
+      h('div', { class: 'row' }, color('Puntos', () => S.pin || S.text, (v) => S.pin = v), color('Números', () => S.pinText || '#111111', (v) => S.pinText = v)),
+      h('div', { class: 'note' }, 'Fondo de la pantalla de carga y de la escena donde no hay cielo ni splat'),
+      h('div', { class: 'row' }, color('Fondo', () => S.background, (v) => S.background = v)),
+      h('div', { class: 'note' }, 'Acento = botón o pestaña activa, punto abierto, barra de carga.'),
       text('Tipografía (nombre en Google Fonts)', () => S.font, (v) => S.font = v),
       num('Segundos por vista (auto-tour)', () => CONFIG.tour.secondsPerView, (v) => CONFIG.tour.secondsPerView = v, 0.5),
       slider('⇢', () => CONFIG.transition.speed, (v) => CONFIG.transition.speed = v, 0.3, 3, 0.05),
@@ -2542,6 +3254,50 @@ if (EDIT) {
       slider('↕', () => CONFIG.annotLimits.pitch, (v) => { CONFIG.annotLimits.pitch = v; annotLocked = -2; }, 0, 60, 1),
       slider('±', () => CONFIG.annotLimits.zoom, (v) => { CONFIG.annotLimits.zoom = v; annotLocked = -2; }, 0, 0.9, 0.05),
       h('div', { class: 'note' }, '↔ giro a cada lado (grados) · ↕ arriba/abajo (grados) · ± zoom (0.35 = 35 % más cerca o más lejos). Cada anotación puede cambiarlo en su desplegable «Topes».')),
+    (() => {
+      const IMG = [
+        ['exposure', 'Exposición', -2, 2, 0.05], ['contrast', 'Contraste', 0.5, 1.5, 0.01],
+        ['highlights', 'Luces', -2, 2, 0.05], ['shadows', 'Sombras', -2, 2, 0.05], ['midtones', 'Medios', -1, 1, 0.02],
+        ['saturation', 'Saturación', 0, 2, 0.01], ['vibrance', 'Intensidad', -1, 1, 0.02],
+        ['temperature', 'Temperatura', -1, 1, 0.02], ['tint', 'Matiz', -1, 1, 0.02],
+        ['dehaze', 'Sin neblina', 0, 1, 0.02], ['sharpness', 'Nitidez', 0, 1, 0.02], ['vignette', 'Viñeta', 0, 1, 0.02]];
+      CONFIG.image ??= {};
+      const rows = IMG.map(([k, lbl, mn, mx, st]) => {
+        const el = slider(lbl, () => CONFIG.image[k] ?? IMAGE_DEFAULTS[k], (v) => { CONFIG.image[k] = v; applyImage(); }, mn, mx, st);
+        el.classList.add('wl');
+        const [rg, nb] = el.querySelectorAll('input');
+        rg.title = 'Doble clic: volver a ' + IMAGE_DEFAULTS[k];
+        rg.ondblclick = () => { CONFIG.image[k] = IMAGE_DEFAULTS[k]; rg.value = nb.value = String(IMAGE_DEFAULTS[k]); applyImage(); changed(false); };
+        return { k, rg, nb, el };
+      });
+      const refresh = () => { for (const { k, rg, nb } of rows) rg.value = nb.value = String(CONFIG.image[k] ?? IMAGE_DEFAULTS[k]); applyImage(); changed(false); };
+      const st = (t) => { $('edStatus').textContent = t; };
+      return section('Imagen', false,
+        h('div', { class: 'note' }, 'Retoque de color de esta escena, como en Lightroom. Todo en su valor inicial = imagen original (sin coste extra en el móvil). Doble clic en un deslizador lo devuelve a su valor.'),
+        ...rows.slice(0, 5).map((r) => r.el),
+        h('div', { class: 'note' }, 'Color'),
+        ...rows.slice(5, 9).map((r) => r.el),
+        h('div', { class: 'note' }, 'Detalle'),
+        ...rows.slice(9).map((r) => r.el),
+        h('div', { class: 'note' }, 'LUT (look de color)'),
+        (() => {
+          let t = 0;
+          const inp = h('input', { type: 'text', list: 'lutList', placeholder: 'p. ej. calido.cube', value: CONFIG.image.lut || '',
+            oninput: () => { clearTimeout(t); t = setTimeout(() => { CONFIG.image.lut = inp.value.trim(); if (!CONFIG.image.lut) delete CONFIG.image.lut; applyImage(); changed(false); }, 400); } });
+          const dl = h('datalist', { id: 'lutList' }, ...['calido.cube', 'frio.cube', 'cine.cube', 'atardecer.cube', 'suave.cube', 'byn.cube'].map((n) => h('option', { value: n })));
+          return h('label', {}, 'Archivo (.cube o tira .png 256×16)', inp, dl);
+        })(),
+        (() => { const el = slider('Cantidad', () => CONFIG.image.lutAmount ?? 1, (v) => { CONFIG.image.lutAmount = v; applyImage(); }, 0, 1, 0.01); el.classList.add('wl'); return el; })(),
+        h('div', { class: 'note' }, 'Pon el .cube en la carpeta de la escena, en la del proyecto o en la carpeta luts/ del proyecto y escribe su nombre. La plantilla trae calido, frio, cine, atardecer, suave y byn. Se publica con el resto del tour.'),
+        h('label', { style: 'display:flex;gap:8px;align-items:center' },
+          h('input', { type: 'checkbox', onchange: (e) => { imageBypass = e.target.checked; applyImage(); } }),
+          'Ver original (antes / después)'),
+        h('div', { class: 'row' },
+          h('button', { onclick: () => { CONFIG.image = {}; refresh(); const li = document.querySelector('input[list=lutList]'); if (li) li.value = ''; st('Imagen restablecida'); } }, 'Restablecer'),
+          h('button', { title: 'Guarda estos ajustes para pegarlos en la otra escena', onclick: () => { try { localStorage.setItem('umbralImage', JSON.stringify(CONFIG.image)); st('Ajustes de imagen copiados: ve a la otra escena y pulsa Pegar'); } catch (e) { st('No se han podido copiar'); } } }, 'Copiar'),
+          h('button', { onclick: () => { try { const v = JSON.parse(localStorage.getItem('umbralImage') || 'null'); if (!v) { st('No hay ajustes copiados'); return; } CONFIG.image = { ...v }; refresh(); st('Ajustes de imagen pegados'); } catch (e) { st('No se han podido pegar'); } } }, 'Pegar')),
+        h('div', { class: 'note' }, 'Exposición, luces, sombras y medios van en pasos de diafragma (1 = el doble de luz). Nitidez realza el detalle fino; Viñeta oscurece los bordes.'));
+    })(),
     section('Cielo', false,
       h('div', { class: 'note' }, 'Imagen panorámica 360° (equirectangular, el doble de ancha que de alta: .jpg, .png, .webp o .hdr). Ponla en la carpeta de esta escena y escribe su nombre, p. ej. cielo.jpg. Vacío = fondo liso.'),
       text('Archivo', () => CONFIG.sky.file, (v) => { CONFIG.sky.file = v.trim(); clearTimeout(skyT); skyT = setTimeout(applySky, 500); }),
