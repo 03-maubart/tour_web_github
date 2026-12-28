@@ -241,15 +241,15 @@ const CONFIG = {
   },
   "style": {
     "background": "#212121",
-    "text": "#ffab1a",
-    "accent": "#b07603",
+    "text": "#d6ff30",
+    "accent": "#d6ff30",
     "font": "Inter",
-    "pin": "#f0a83c",
+    "pin": "#d6ff30",
     "pinText": "#121214",
     "buttonAlpha": 0.61,
     "button": "#121214",
     "panelAlpha": 0.49,
-    "buttonText": "#f7a92f"
+    "buttonText": "#d6ff30"
   },
   "fov": 60,
   "views": [
@@ -733,7 +733,7 @@ const CONFIG = {
     "fullscreen": true,
     "views": false,
     "walk": true,
-    "orbit": true,
+    "orbit": false,
     "annotations": false,
     "autoTour": false,
     "sceneTabs": false,
@@ -825,6 +825,7 @@ const CONFIG = {
     "vMin": 0.14
   }
 };
+
 /* ============================================================================
    A partir de aquí, el visor. No hace falta tocar nada para usarlo.
    ========================================================================== */
@@ -2083,6 +2084,11 @@ function fadeSwap(fn) {
 }
 function enterWalk(instant = false) {
   if (walk.on) return;
+  // sin el mapa de colisiones no hay suelo: se espera a que termine de descargarse
+  if (CONFIG.collision?.enabled && !vox && !collisionDone) {
+    if (EDIT) $('edStatus').textContent = 'Cargando colisiones para pasear…';
+    startCollision().then(() => enterWalk(instant)); return;
+  }
   stopTurntable();
   toggleTour(false); cancelFlight();
   // empieza donde está la cámara si ya está a la altura de los ojos; si no, en el inicio del paseo
@@ -2489,8 +2495,19 @@ refreshAnnotations();
 buildBar();
 // si venía con el sonido activado de la otra escena, sigue sonando (con el audio de esta escena)
 try { if (!EDIT && CONFIG.ui.sound && CONFIG.sound.url && sessionStorage.getItem('umbralSound') === '1') toggleSound(); } catch (e) {}
-// las colisiones se descargan cuando el splat ya se ve (así la casa aparece antes; el ancho de banda no se reparte)
-asset.ready(() => setTimeout(() => loadCollision().then(() => { if (vox && splat) scheduleNav(); const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.'; }), 200));
+// Colisiones: si la escena empieza paseando hacen falta ya (se cargan a la vez que el splat); si no, se descargan
+// cuando el splat ya se ve, para que la casa aparezca antes. El paseo espera a que estén listas.
+let collisionLoading = null, collisionDone = false;
+function startCollision() {
+  if (collisionLoading) return collisionLoading;
+  collisionLoading = loadCollision().then(() => {
+    collisionDone = true;
+    if (vox && splat) scheduleNav();
+    const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.';
+  });
+  return collisionLoading;
+}
+if (CONFIG.startMode === 'walk') startCollision(); else asset.ready(() => setTimeout(startCollision, 200));
 
 /* ---------- Cajas de corte en verde (?debug y ?edit) ---------- */
 const fmt = (v) => `[${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}]`;

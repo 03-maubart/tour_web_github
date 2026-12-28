@@ -374,116 +374,6 @@ const CONFIG = {
       }
     },
     {
-      "title": "Recibidor",
-      "text": "Amplio recibidor con ventana panorámica en la planta de acceso, que distribuye las tres habitaciones dobles, el baño y el garaje.",
-      "media": "",
-      "position": [
-        -6.9,
-        4.47,
-        1.57
-      ]
-    },
-    {
-      "title": "Habitación doble 1",
-      "text": "Una de las tres habitaciones dobles de la planta de acceso.",
-      "media": "",
-      "position": [
-        -6.89,
-        3.79,
-        -4.91
-      ]
-    },
-    {
-      "title": "Habitación doble 2",
-      "text": "Habitación doble con dos camas individuales, en la planta de acceso.",
-      "media": "",
-      "position": [
-        -9.2,
-        3.74,
-        -4.73
-      ]
-    },
-    {
-      "title": "Habitación doble 3",
-      "text": "Tercera habitación doble de la planta de acceso. La vivienda cuenta con armarios empotrados.",
-      "media": "",
-      "position": [
-        -6.44,
-        3.76,
-        -0.33
-      ]
-    },
-    {
-      "title": "Baño completo",
-      "text": "Baño de diseño moderno con lavabo, inodoro y ducha a ras de suelo.",
-      "media": "",
-      "position": [
-        -10.25,
-        4.11,
-        -1.2
-      ]
-    },
-    {
-      "title": "Garaje y zona de servicio",
-      "text": "Garaje con zona de servicio: lavadora, calentador de agua y descalcificador.",
-      "media": "",
-      "position": [
-        -6.59,
-        3.94,
-        4.74
-      ]
-    },
-    {
-      "title": "Salón-comedor",
-      "text": "Salón-comedor con zona de estar y espacio de trabajo, conectado mediante grandes ventanales correderos con la terraza, el jardín y la piscina.",
-      "media": "",
-      "position": [
-        -7.66,
-        0.52,
-        -0.65
-      ]
-    },
-    {
-      "title": "Confort y seguridad",
-      "text": "Aire acondicionado integrado frío/calor, sistema de alarma y conexión Wi-Fi en toda la vivienda.",
-      "media": "",
-      "position": [
-        -8.78,
-        2.59,
-        -1.86
-      ]
-    },
-    {
-      "title": "Cocina",
-      "text": "Cocina completamente equipada con electrodomésticos Siemens y placa de inducción Bora.",
-      "media": "",
-      "position": [
-        -8.38,
-        1.05,
-        -3.7
-      ]
-    },
-    {
-      "title": "Habitación principal",
-      "text": "Habitación principal con baño privado, en la misma planta que el salón. Lamas orientables para la protección solar.",
-      "media": "",
-      "position": [
-        -6.63,
-        0.68,
-        5.93
-      ]
-    },
-    {
-      "title": "Baño privado",
-      "text": "Baño de la habitación principal, con lavabo, inodoro y ducha a ras de suelo.",
-      "media": "",
-      "position": [
-        -9.75,
-        1.28,
-        5.85
-      ]
-    },
-    {
       "title": "Terraza y piscina",
       "text": "Piscina de agua salada y terraza, con salida directa desde el salón-comedor.",
       "media": "",
@@ -491,7 +381,20 @@ const CONFIG = {
         0.13,
         -0.07,
         3.67
-      ]
+      ],
+      "view": {
+        "position": [
+          7.83,
+          9.12,
+          12.13
+        ],
+        "target": [
+          7.65,
+          8.91,
+          11.9
+        ],
+        "cut": -1
+      }
     },
     {
       "title": "Jardín aterrazado",
@@ -501,7 +404,20 @@ const CONFIG = {
         9.98,
         -4.23,
         -4.58
-      ]
+      ],
+      "view": {
+        "position": [
+          24.71,
+          11.8,
+          1.5
+        ],
+        "target": [
+          16.33,
+          1.26,
+          -2.17
+        ],
+        "cut": -1
+      }
     },
     {
       "title": "Accesos y aparcamiento",
@@ -511,7 +427,20 @@ const CONFIG = {
         -12.7,
         3.19,
         5.65
-      ]
+      ],
+      "view": {
+        "position": [
+          -16.89,
+          8.56,
+          13.12
+        ],
+        "target": [
+          -11.97,
+          6.19,
+          7.75
+        ],
+        "cut": -1
+      }
     },
     {
       "title": "Paneles solares y agua",
@@ -521,7 +450,20 @@ const CONFIG = {
         -6.76,
         6.95,
         6.46
-      ]
+      ],
+      "view": {
+        "position": [
+          1.04,
+          16.92,
+          12.09
+        ],
+        "target": [
+          -4.94,
+          3.39,
+          1.96
+        ],
+        "cut": -1
+      }
     }
   ],
   "sceneButton": {
@@ -1908,6 +1850,11 @@ function fadeSwap(fn) {
 }
 function enterWalk(instant = false) {
   if (walk.on) return;
+  // sin el mapa de colisiones no hay suelo: se espera a que termine de descargarse
+  if (CONFIG.collision?.enabled && !vox && !collisionDone) {
+    if (EDIT) $('edStatus').textContent = 'Cargando colisiones para pasear…';
+    startCollision().then(() => enterWalk(instant)); return;
+  }
   stopTurntable();
   toggleTour(false); cancelFlight();
   // empieza donde está la cámara si ya está a la altura de los ojos; si no, en el inicio del paseo
@@ -2314,8 +2261,19 @@ refreshAnnotations();
 buildBar();
 // si venía con el sonido activado de la otra escena, sigue sonando (con el audio de esta escena)
 try { if (!EDIT && CONFIG.ui.sound && CONFIG.sound.url && sessionStorage.getItem('umbralSound') === '1') toggleSound(); } catch (e) {}
-// las colisiones se descargan cuando el splat ya se ve (así la casa aparece antes; el ancho de banda no se reparte)
-asset.ready(() => setTimeout(() => loadCollision().then(() => { if (vox && splat) scheduleNav(); const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.'; }), 200));
+// Colisiones: si la escena empieza paseando hacen falta ya (se cargan a la vez que el splat); si no, se descargan
+// cuando el splat ya se ve, para que la casa aparezca antes. El paseo espera a que estén listas.
+let collisionLoading = null, collisionDone = false;
+function startCollision() {
+  if (collisionLoading) return collisionLoading;
+  collisionLoading = loadCollision().then(() => {
+    collisionDone = true;
+    if (vox && splat) scheduleNav();
+    const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.';
+  });
+  return collisionLoading;
+}
+if (CONFIG.startMode === 'walk') startCollision(); else asset.ready(() => setTimeout(startCollision, 200));
 
 /* ---------- Cajas de corte en verde (?debug y ?edit) ---------- */
 const fmt = (v) => `[${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}]`;
