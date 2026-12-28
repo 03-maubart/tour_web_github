@@ -226,7 +226,7 @@ const CONFIG = {
     "credits": "Captura y tour 3D: Umbral Studio"
   },
   "splat": {
-    "url": "./scene.sog",
+    "url": "../exterior/scene.sog",
     "position": [
       0,
       0,
@@ -341,7 +341,7 @@ const CONFIG = {
   },
   "collision": {
     "enabled": true,
-    "url": "./collision.voxel.json",
+    "url": "../exterior/collision.voxel.json",
     "rotation": [
       0,
       0,
@@ -825,7 +825,6 @@ const CONFIG = {
     "vMin": 0.14
   }
 };
-
 /* ============================================================================
    A partir de aquí, el visor. No hace falta tocar nada para usarlo.
    ========================================================================== */
@@ -2490,7 +2489,8 @@ refreshAnnotations();
 buildBar();
 // si venía con el sonido activado de la otra escena, sigue sonando (con el audio de esta escena)
 try { if (!EDIT && CONFIG.ui.sound && CONFIG.sound.url && sessionStorage.getItem('umbralSound') === '1') toggleSound(); } catch (e) {}
-loadCollision().then(() => { if (vox && splat) scheduleNav(); const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.'; });
+// las colisiones se descargan cuando el splat ya se ve (así la casa aparece antes; el ancho de banda no se reparte)
+asset.ready(() => setTimeout(() => loadCollision().then(() => { if (vox && splat) scheduleNav(); const n = $('edVox'); if (n) n.textContent = vox ? 'Mapa de colisiones cargado ✓' : 'Sin mapa de colisiones: el paseo atraviesa paredes.'; }), 200));
 
 /* ---------- Cajas de corte en verde (?debug y ?edit) ---------- */
 const fmt = (v) => `[${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}]`;
