@@ -852,6 +852,11 @@ CONFIG.annotLimits ??= { yaw: 30, pitch: 15, zoom: 0.35 };
 CONFIG.sky ??= { file: '', rotation: 0, intensity: 1 };
 // ajustes de imagen de esta escena (post-proceso). Todo neutro = sin post-proceso (más ligero en móvil)
 CONFIG.image ??= {};
+// versión de publicación (version.json lo escribe «Publicar»): se añade a los archivos grandes para que el
+// navegador y Framer no sigan mostrando el splat viejo después de subir una casa nueva
+let ASSET_V = '';
+try { const r = await fetch('../version.json', { cache: 'no-store' }); if (r.ok) ASSET_V = String((await r.json()).v || ''); } catch (e) {}
+const bust = (u) => (!ASSET_V || !u || /^(blob:|data:)/.test(u)) ? u : u + (u.includes('?') ? '&' : '?') + 'v=' + ASSET_V;
 CONFIG.walk ??= { eyeHeight: 1.6, speed: 1.6, runSpeed: 3.2, start: CONFIG.views[0] ? { position: CONFIG.views[0].position, target: CONFIG.views[0].target } : { position: [0, 1.6, 0], target: [0, 1.6, -1] } };
 CONFIG.collision ??= { enabled: true, url: './collision.voxel.json', rotation: [0, 0, 180] };
 CONFIG.annotations ??= [];
@@ -1077,7 +1082,7 @@ async function applySky() {
   skyKey = S.file;
   if (!S.file) { sc.skybox = null; skyCube?.destroy(); skyCube = null; return; }
   const want = S.file;
-  const asset = new pc.Asset('sky', 'texture', { url: S.file }, { mipmaps: false });
+  const asset = new pc.Asset('sky', 'texture', { url: bust(S.file) }, { mipmaps: false });
   asset.on('load', () => {
     if (CONFIG.sky.file !== want) return;            // ya se ha cambiado a otro
     const tex = asset.resource;
@@ -1224,7 +1229,7 @@ function applySplatTransform() {
   splat.setLocalScale(s.scale, s.scale, s.scale);
   if (typeof updateVoxMatrix === 'function' && vox) { updateVoxMatrix(); scheduleNav(1200); }
 }
-const asset = new pc.Asset('scene', 'gsplat', { url: CONFIG.splat.url });
+const asset = new pc.Asset('scene', 'gsplat', { url: bust(CONFIG.splat.url) });
 asset.on('error', (err) => {
   $('loaderMsg').textContent = 'No se pudo cargar la escena. Revisa la URL del splat y el CORS del servidor.';
   console.error(err);
@@ -1791,8 +1796,8 @@ async function loadCollision() {
   const c = CONFIG.collision;
   if (!c?.enabled || !c.url) return;
   try {
-    const meta = await fetch(c.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const bin = await fetch(c.url.replace(/\.json$/, '.bin')).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    const meta = await fetch(bust(c.url)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const bin = await fetch(bust(c.url.replace(/\.json$/, '.bin'))).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
     vox = new pc.VoxelOccupancy(meta, bin);
     updateVoxMatrix();
   } catch (e) {
