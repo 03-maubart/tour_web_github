@@ -1456,9 +1456,17 @@ function toggleTour(force) {
 }, { passive: true }));
 
 function toggleInfo() { $('info').classList.toggle('open'); $('btnInfo').classList.toggle('active'); }
+// Pantalla completa: API estándar y la de Safari (webkit). Donde no se puede (iPhone, que no la permite fuera de
+// vídeos, o un iframe que no la deja), el tour se abre a página completa en una pestaña nueva.
+const IN_FRAME = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const FS_OK = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
+  const d = document, el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen)?.call(d); return; }
+  const fallback = () => { if (IN_FRAME) window.open(location.href, '_blank'); };
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) { fallback(); return; }
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(fallback); } catch (e) { fallback(); }
 }
 
 /* ---------- Barra de botones ---------- */
@@ -1512,7 +1520,8 @@ function buildBar() {
   if (U.autoTour) addBtn('', () => toggleTour(), { id: 'btnTour', icon: 'tour', title: 'Auto-tour (T)' });
   if (U.info) { const b = addBtn('', toggleInfo, { id: 'btnInfo', title: 'Info (I)' }); b.classList.add('icon'); b.innerHTML = '<span class="ii">i</span>'; }
   if (U.sound && CONFIG.sound.url) addBtn('', toggleSound, { id: 'btnSound', icon: soundOn ? 'sound' : 'mute', title: 'Sonido' });
-  if (U.fullscreen) addBtn('', toggleFullscreen, { icon: 'full', title: 'Pantalla completa (F)' });
+  // en un iPhone con el tour ya abierto a página completa no hay nada que ampliar: no se muestra el botón
+  if (U.fullscreen && (FS_OK || IN_FRAME)) addBtn('', toggleFullscreen, { icon: 'full', title: FS_OK ? 'Pantalla completa (F)' : 'Abrir a pantalla completa' });
   setActive('view', currentView);
   if (cut) setActive('cut', cut.cutIndex);
   $('btnWalk')?.classList.toggle('active', walk.on);
