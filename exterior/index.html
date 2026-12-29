@@ -818,7 +818,13 @@ class CutEffect extends GSplatShaderEffect {
 /* ---------- App ---------- */
 const canvas = $('c');
 const device = await pc.createGraphicsDevice(canvas, { deviceTypes: ['webgl2'], antialias: false });
-device.maxPixelRatio = Math.min(window.devicePixelRatio, 2);
+// Rendimiento: en móvil / portátiles modestos se pintan menos píxeles (lo que más cuesta con splats).
+// El escalado automático baja la resolución si van menos de ~30 fps y la sube cuando sobra.
+const LOW_END = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || matchMedia('(pointer: coarse)').matches ||
+  (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
+const PR_MAX = Math.min(window.devicePixelRatio, LOW_END ? 1.25 : 1.75), PR_MIN = Math.min(PR_MAX, LOW_END ? 0.6 : 0.8);
+let pixelRatio = PR_MAX;
+device.maxPixelRatio = pixelRatio;
 
 const app = new pc.Application(canvas, {
   graphicsDevice: device,
@@ -995,7 +1001,31 @@ function applySplatTransform() {
   splat.setLocalScale(s.scale, s.scale, s.scale);
   if (typeof updateVoxMatrix === 'function' && vox) { updateVoxMatrix(); scheduleNav(1200); }
 }
-const asset = new pc.Asset('scene', 'gsplat', { url: bust(CONFIG.splat.url) });
+// Escalado automático de resolución según los fps reales
+{
+  let frames = 0, t0 = performance.now(), calm = 0;
+  app.on('frameend', () => {
+    frames++;
+    const now = performance.now(), dt = now - t0;
+    if (dt < 1500) return;
+    const fps = frames * 1000 / dt; frames = 0; t0 = now;
+    if (document.hidden) return;
+    let next = pixelRatio;
+    if (fps < 28) { next = Math.max(PR_MIN, pixelRatio * (fps < 18 ? 0.8 : 0.9)); calm = 0; }
+    else if (fps > 50 && ++calm >= 3) { next = Math.min(PR_MAX, pixelRatio + 0.1); calm = 0; }
+    if (Math.abs(next - pixelRatio) > 0.01) { pixelRatio = next; device.maxPixelRatio = next; app.resizeCanvas(); }
+  });
+}
+// Versión ligera para móvil: si junto al splat hay un «<nombre>_movil.sog» (o CONFIG.splat.mobileUrl), los
+// móviles y portátiles modestos cargan esa (menos splats = fluido); los ordenadores potentes, la completa.
+let SPLAT_URL = CONFIG.splat.url;
+if (LOW_END && !EDIT) {
+  const cand = CONFIG.splat.mobileUrl || CONFIG.splat.url.replace(/(\.[a-z0-9]+)$/i, '_movil$1');
+  if (cand !== CONFIG.splat.url) {
+    try { const r = await fetch(bust(cand), { method: 'HEAD', cache: 'no-store' }); if (r.ok) SPLAT_URL = cand; } catch (e) {}
+  }
+}
+const asset = new pc.Asset('scene', 'gsplat', { url: bust(SPLAT_URL) });
 asset.on('error', (err) => {
   $('loaderMsg').textContent = 'No se pudo cargar la escena. Revisa la URL del splat y el CORS del servidor.';
   console.error(err);
